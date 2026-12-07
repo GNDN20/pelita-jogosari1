@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PELITA JOGOSARI SATU — SDN Jogosari 1</title>
+  <title>PELITA JOGOSARI SATU — SDN Jogosari I Pandaan</title>
 
   <!-- Google Fonts: Nunito (ramah anak) & Plus Jakarta Sans (bersih untuk dashboard TPPK) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -98,10 +98,10 @@
   ========================================================== -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-amber-200/80 shadow-sm">
     <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-      <!-- Brand & Logo SDN Jogosari 1 -->
+      <!-- Brand & Logo SDN Jogosari I Pandaan -->
       <button onclick="navigateTo('beranda')" class="flex items-center gap-3 text-left group focus:outline-none">
         <div class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-500 p-1 flex items-center justify-center shadow-md shadow-amber-200 group-hover:scale-105 transition-transform shrink-0 overflow-hidden">
-          <img id="header-school-logo" src="./logo-sekolah.png" alt="Logo SDN Jogosari 1"
+          <img id="header-school-logo" src="./logo-sekolah.png" alt="Logo SDN Jogosari I Pandaan"
             onerror="handleLogoFallback(this)"
             class="w-full h-full object-contain rounded-xl bg-white/95 p-0.5" />
           <div id="header-school-logo-fallback" class="hidden w-full h-full items-center justify-center text-white">
@@ -115,16 +115,28 @@
 
         <div>
           <span class="font-display font-black text-base sm:text-lg tracking-tight text-slate-800 leading-none block">PELITA JOGOSARI SATU</span>
-          <p class="text-xs font-semibold text-amber-700 mt-0.5">SDN Jogosari 1 • Peduli, Lindungi & Tangani</p>
+          <p class="text-xs font-semibold text-amber-700 mt-0.5">SDN Jogosari I Pandaan • Peduli, Lindungi & Tangani</p>
         </div>
       </button>
 
-      <!-- Navigasi Desktop -->
+      <!-- Navigasi Desktop Lengkap dengan Ikon Selaras -->
       <nav class="hidden lg:flex items-center gap-1.5 bg-amber-50/90 p-1.5 rounded-2xl border border-amber-200/70">
-        <button onclick="navigateTo('beranda')" data-nav="beranda" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition-all">Beranda</button>
-        <button onclick="navigateTo('lapor')" data-nav="lapor" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition-all">Cerita Yuk!</button>
-        <button onclick="navigateTo('tiket')" data-nav="tiket" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition-all">Cek Tiket</button>
-        <button onclick="navigateTo('edukasi')" data-nav="edukasi" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition-all">Pojok Sahabat</button>
+        <button onclick="navigateTo('beranda')" data-nav="beranda" class="nav-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold transition-all">
+          <i data-lucide="home" class="w-4 h-4"></i>
+          <span>Beranda</span>
+        </button>
+        <button onclick="navigateTo('lapor')" data-nav="lapor" class="nav-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold transition-all">
+          <i data-lucide="message-circle-heart" class="w-4 h-4"></i>
+          <span>Cerita Yuk!</span>
+        </button>
+        <button onclick="navigateTo('tiket')" data-nav="tiket" class="nav-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold transition-all">
+          <i data-lucide="ticket" class="w-4 h-4"></i>
+          <span>Cek Tiket</span>
+        </button>
+        <button onclick="navigateTo('edukasi')" data-nav="edukasi" class="nav-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold transition-all">
+          <i data-lucide="book-open-check" class="w-4 h-4"></i>
+          <span>Pojok Sahabat</span>
+        </button>
       </nav>
 
       <!-- Lencana Status Non-Interaktif & Tombol Portal TPPK -->
@@ -159,7 +171,7 @@
         <span>Beranda</span>
       </button>
       <button onclick="navigateTo('lapor')" data-nav-mobile="lapor" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-bold text-slate-600">
-        <i data-lucide="message-heart" class="w-5 h-5 mb-0.5"></i>
+        <i data-lucide="message-circle-heart" class="w-5 h-5 mb-0.5"></i>
         <span>Cerita Yuk!</span>
       </button>
       <button onclick="navigateTo('tiket')" data-nav-mobile="tiket" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-bold text-slate-600">
@@ -180,9 +192,17 @@
     <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
       <div class="flex items-center gap-2 font-semibold text-slate-700">
         <span class="text-amber-500 text-base">🏮</span>
-        <span>PELITA JOGOSARI SATU — Tim Pencegahan dan Penanganan Kekerasan (TPPK) SDN Jogosari 1</span>
+        <span>PELITA JOGOSARI SATU — Tim Pencegahan dan Penanganan Kekerasan (TPPK) SDN Jogosari I Pandaan</span>
       </div>
-      <p class="font-medium text-slate-500">"Berani Bercerita, Saling Menjaga, Sekolah Ceria."</p>
+      <div class="flex items-center gap-4">
+        <p class="font-medium text-slate-500">"Berani Bercerita, Saling Menjaga, Sekolah Ceria."</p>
+        <a href="https://wa.me/6285748300793?text=Halo%20Bapak%2FIbu%20Guru%20Tim%20TPPK%20SDN%20Jogosari%20I%20Pandaan%2C%20saya%20ingin%20berkonsultasi%20melalui%20layanan%20PELITA%20JOGOSARI%20SATU."
+          target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-extrabold transition">
+          <i data-lucide="phone-call" class="w-3.5 h-3.5"></i>
+          <span>Layanan WA TPPK</span>
+        </a>
+      </div>
     </div>
   </footer>
 
@@ -210,14 +230,13 @@
   <script>
     // =========================================================================
     // 1. KONFIGURASI TERKUNCI & SIAP DEPLOY VERCEL
-    //    Tempel Anon Public Key Supabase Anda di dalam tanda kutip di bawah ini
     // =========================================================================
     const DEFAULT_SUPABASE_URL = "https://ohjyhffxijxyqhimhuli.supabase.co";
     const DEFAULT_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9oanloZmZ4aWp4eXFoaW1odWxpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1Njk4MjYsImV4cCI6MjExMjE0NTgyNn0.gG6ufUJLDxZ_ggxu3_Ff_Vc7o_POysnbQ11lCQezIPo";
     const DEFAULT_LOGO = "./logo-sekolah.png";
 
-    // Nomor WhatsApp resmi Tim TPPK SDN Jogosari 1 (format 628...)
-    const WHATSAPP_TPPK = "6281234567890";
+    // Nomor WhatsApp resmi Tim TPPK SDN Jogosari I Pandaan (format 628...)
+    const WHATSAPP_TPPK = "6285748300793";
 
     // Bersihkan sisa data simulasi lama di localStorage agar tidak terjadi konflik state
     function purgeLegacySimulationStorage() {
@@ -235,7 +254,7 @@
       });
     }
 
-    // Materi edukasi bawaan SDN Jogosari 1 (tampil otomatis jika tabel konten_edukasi masih kosong)
+    // Materi edukasi bawaan SDN Jogosari I Pandaan (tampil otomatis jika tabel konten_edukasi masih kosong)
     const FALLBACK_EDUKASI_LIST = [
       {
         id: 'edu-default-1',
@@ -250,7 +269,7 @@
         judul: 'Kisah Lentera Kecil di Kelas 3B',
         kategori: 'cerita',
         ringkasan: 'Cerita tentang Bima yang mengajak teman-temannya berhenti mengejek logat bicara murid pindahan.',
-        url_konten: 'Suatu pagi di SDN Jogosari 1, datang murid baru bernama Arka. Beberapa anak sempat menirukan cara bicara Arka hingga ia menunduk sedih.\n\nBima teringat pesan Pelita: "Perbedaan itu seperti warna-warni pelangi yang membuat sekolah indah." Bima lalu mengajak Arka bermain bola bekel bersama saat istirahat. Akhirnya teman-teman lain ikut bergabung dan meminta maaf kepada Arka.',
+        url_konten: 'Suatu pagi di SDN Jogosari I Pandaan, datang murid baru bernama Arka. Beberapa anak sempat menirukan cara bicara Arka hingga ia menunduk sedih.\n\nBima teringat pesan Pelita: "Perbedaan itu seperti warna-warni pelangi yang membuat sekolah indah." Bima lalu mengajak Arka bermain bola bekel bersama saat istirahat. Akhirnya teman-teman lain ikut bergabung dan meminta maaf kepada Arka.',
         aktif: true
       },
       {
@@ -410,7 +429,6 @@
     // Mengambil profil guru secara tangguh (tidak pernah menyebabkan blank screen)
     async function resolveGuruProfile(authUser) {
       const emailName = authUser.email ? authUser.email.split('@')[0] : 'Guru TPPK';
-      // Default fallback aman jika baris profil_guru belum diisi admin
       let resolvedProfile = {
         id: authUser.id,
         email: authUser.email || '',
@@ -634,8 +652,8 @@
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const isActive = btn.dataset.nav === appState.currentPage;
         btn.className = isActive
-          ? 'nav-btn px-3.5 py-2 rounded-xl text-sm font-extrabold bg-amber-500 text-white shadow-sm transition-all'
-          : 'nav-btn px-3.5 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-amber-700 hover:bg-amber-100/70 transition-all';
+          ? 'nav-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-extrabold bg-amber-500 text-white shadow-sm transition-all'
+          : 'nav-btn flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-amber-700 hover:bg-amber-100/70 transition-all';
       });
 
       document.querySelectorAll('.mob-nav-btn').forEach(btn => {
@@ -691,7 +709,7 @@
     // HALAMAN 1: BERANDA RAMAH ANAK
     // -------------------------------------------------------------------------
     function renderBeranda() {
-      const waMessage = encodeURIComponent('Halo Bapak/Ibu Guru Tim TPPK SDN Jogosari 1, saya ingin berkonsultasi melalui layanan PELITA JOGOSARI SATU.');
+      const waMessage = encodeURIComponent('Halo Bapak/Ibu Guru Tim TPPK SDN Jogosari I Pandaan, saya ingin berkonsultasi melalui layanan PELITA JOGOSARI SATU.');
       const waUrl = `https://wa.me/${WHATSAPP_TPPK}?text=${waMessage}`;
 
       return `
@@ -704,7 +722,7 @@
             <div class="flex-1 text-center md:text-left">
               <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/25 backdrop-blur-sm text-xs sm:text-sm font-extrabold mb-3">
                 <span>✨</span>
-                <span>SDN Jogosari 1 • Sekolah Ramah Anak</span>
+                <span>SDN Jogosari I Pandaan • Sekolah Ramah Anak</span>
               </div>
               <h1 class="font-display font-black text-2xl sm:text-4xl lg:text-[2.6rem] leading-tight mb-3">
                 Berani Bercerita, Saling Menjaga, Sekolah Ceria.
@@ -724,10 +742,10 @@
               </div>
             </div>
 
-            <!-- Kartu Logo SDN Jogosari 1 -->
+            <!-- Kartu Logo SDN Jogosari I Pandaan -->
             <div class="w-44 sm:w-56 shrink-0 flex flex-col items-center">
               <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-white/95 backdrop-blur-md border-4 border-white/70 flex items-center justify-center shadow-xl p-4 animate-pelita">
-                <img id="hero-school-logo" src="${appState.schoolLogoUrl}" alt="Logo SDN Jogosari 1"
+                <img id="hero-school-logo" src="${appState.schoolLogoUrl}" alt="Logo SDN Jogosari I Pandaan"
                   onerror="handleLogoFallback(this)"
                   class="w-full h-full object-contain" />
                 <div id="hero-school-logo-fallback" class="hidden flex-col items-center justify-center text-amber-500">
@@ -738,7 +756,7 @@
                 </div>
               </div>
               <span class="mt-3 px-3.5 py-1 rounded-full bg-white/95 text-amber-800 text-xs font-black shadow-sm">
-                SDN Jogosari 1
+                SDN Jogosari I Pandaan
               </span>
             </div>
           </div>
@@ -797,17 +815,17 @@
               </div>
             </button>
 
-            <!-- Kartu 4 -->
+            <!-- Kartu 4: Layanan WA TPPK tanpa menampilkan digit nomor telepon -->
             <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="card-bounce text-left p-5 rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-200 flex flex-col justify-between">
               <div>
                 <div class="w-14 h-14 rounded-2xl bg-white/20 text-3xl flex items-center justify-center mb-4">📞</div>
-                <h3 class="font-display font-black text-lg mb-1">Bantuan Cepat TPPK</h3>
+                <h3 class="font-display font-black text-lg mb-1">Layanan WA TPPK</h3>
                 <p class="text-xs sm:text-sm text-emerald-50 font-medium leading-relaxed">
-                  Butuh bicara langsung segera? Hubungi WhatsApp resmi Guru Piket / Tim TPPK SDN Jogosari 1.
+                  Butuh bicara langsung segera? Terhubung ke saluran konsultasi resmi Guru Piket / Tim TPPK SDN Jogosari I Pandaan.
                 </p>
               </div>
               <div class="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold bg-white/20 w-fit px-3 py-1.5 rounded-xl">
-                <span>Chat WhatsApp TPPK</span>
+                <span>Layanan WA TPPK</span>
                 <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
               </div>
             </a>
@@ -819,7 +837,7 @@
           <div class="flex items-start gap-4">
             <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 text-2xl">🛡️</div>
             <div>
-              <h3 class="font-display font-black text-base sm:text-lg text-slate-800">3 Janji Perlindungan Tim TPPK SDN Jogosari 1</h3>
+              <h3 class="font-display font-black text-base sm:text-lg text-slate-800">3 Janji Perlindungan Tim TPPK SDN Jogosari I Pandaan</h3>
               <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
                 <strong>1. Identitas Dirahasiakan:</strong> Hanya Tim Guru TPPK terverifikasi yang dapat membaca laporan.
                 <strong>2. Didengarkan Tanpa Dihakimi:</strong> Kami percaya dan mendampingi setiap siswa.
@@ -851,7 +869,7 @@
               Terima Kasih Sudah Berani Bercerita!
             </h2>
             <p class="text-sm text-slate-600 font-medium leading-relaxed mb-6">
-              Kamu sangat hebat karena sudah menjaga kebaikan di SDN Jogosari 1. Bapak/Ibu Guru Tim TPPK akan segera membaca dan membantumu dengan aman.
+              Kamu sangat hebat karena sudah menjaga kebaikan di SDN Jogosari I Pandaan. Bapak/Ibu Guru Tim TPPK akan segera membaca dan membantumu dengan aman.
             </p>
 
             <div class="bg-amber-50 border-2 border-dashed border-amber-400 rounded-2xl p-5 mb-6">
@@ -885,7 +903,7 @@
           <div class="text-center mb-6">
             <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold mb-2">
               <span>💌</span>
-              <span>Ruang Cerita Aman SDN Jogosari 1</span>
+              <span>Ruang Cerita Aman SDN Jogosari I Pandaan</span>
             </span>
             <h1 class="font-display font-black text-2xl sm:text-3xl text-slate-800">Cerita Yuk! Apa yang Terjadi?</h1>
             <p class="text-xs sm:text-sm text-slate-600 mt-1">Tidak perlu takut atau malu. Ceritamu dijaga kerahasiaannya oleh Tim Guru TPPK.</p>
@@ -1140,7 +1158,11 @@
           }
         }
 
+        // Buat kode tiket unik di sisi klien agar insert berjalan murni tanpa .select() (mencegah blokir RLS SELECT)
+        const generatedTicketCode = 'JGS-' + Math.random().toString(36).substring(2, 7).toUpperCase();
+
         const insertPayload = {
+          kode_tiket: generatedTicketCode,
           pelapor_sebagai: f.pelapor_sebagai,
           nama_pelapor: f.isAnonim ? null : (f.nama_pelapor.trim() || null),
           kelas: f.isAnonim ? 'Anonim' : f.kelas,
@@ -1150,15 +1172,18 @@
           url_media: uploadedPath
         };
 
-        const { data, error } = await appState.supabaseClient
+        const { error } = await appState.supabaseClient
           .from('laporan')
-          .insert([insertPayload])
-          .select('kode_tiket, waktu_lapor, kategori, status')
-          .single();
+          .insert([insertPayload]);
 
         if (error) throw error;
 
-        f.submittedTicket = data;
+        f.submittedTicket = {
+          kode_tiket: generatedTicketCode,
+          waktu_lapor: new Date().toISOString(),
+          kategori: f.kategori,
+          status: 'baru'
+        };
         showToast('Ceritamu berhasil terkirim dengan aman ke Tim TPPK!', 'success');
       } catch (err) {
         console.error('Gagal mengirim laporan:', err);
@@ -1278,7 +1303,7 @@
                 <p class="text-sm text-slate-700 font-semibold leading-relaxed">
                   ${res.pesan_untuk_siswa
                     ? `"${escapeHtml(res.pesan_untuk_siswa)}"`
-                    : 'Laporanmu sudah masuk ke kotak aman Tim Guru TPPK SDN Jogosari 1 dan sedang menunggu giliran dibaca. Tetap semangat ya, Nak!'}
+                    : 'Laporanmu sudah masuk ke kotak aman Tim Guru TPPK SDN Jogosari I Pandaan dan sedang menunggu giliran dibaca. Tetap semangat ya, Nak!'}
                 </p>
               </div>
             </div>
@@ -1351,7 +1376,7 @@
               <span>🌟</span>
               <span>Belajar Empati & Persahabatan</span>
             </span>
-            <h1 class="font-display font-black text-2xl sm:text-3xl text-slate-800">Pojok Sahabat SDN Jogosari 1</h1>
+            <h1 class="font-display font-black text-2xl sm:text-3xl text-slate-800">Pojok Sahabat SDN Jogosari I Pandaan</h1>
             <p class="text-xs sm:text-sm text-slate-600 mt-1">Yuk baca kisah seru tentang saling menghargai dan uji pengetahuanmu di Kuis Pahlawan Pelita!</p>
           </div>
 
@@ -1397,7 +1422,7 @@
                   Hebat! Kamu Mengumpulkan ${appState.quizScore} dari ${QUIZ_QUESTIONS.length} Bintang!
                 </h3>
                 <p class="text-sm text-slate-600 mb-5">
-                  Kamu siap menjadi Pahlawan Pelita yang menjaga teman-teman di SDN Jogosari 1 agar selalu ceria!
+                  Kamu siap menjadi Pahlawan Pelita yang menjaga teman-teman di SDN Jogosari I Pandaan agar selalu ceria!
                 </p>
                 <button type="button" onclick="resetQuiz()" class="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm">
                   Main Kuis Lagi
@@ -1512,7 +1537,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // HALAMAN 5: PORTAL GURU & TIM TPPK SDN JOGOSARI 1 (ANTI-BLANK SCREEN)
+    // HALAMAN 5: PORTAL GURU & TIM TPPK SDN JOGOSARI I PANDAAN (ANTI-BLANK SCREEN)
     // -------------------------------------------------------------------------
     async function renderPortalGuru() {
       // 1. Jika belum login, tampilkan formulir login TPPK
@@ -1521,7 +1546,7 @@
           <div class="max-w-md mx-auto bg-white rounded-3xl border border-sky-200 p-6 sm:p-8 shadow-lg">
             <div class="text-center mb-6">
               <div class="w-20 h-20 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center mx-auto mb-3 p-2">
-                <img id="login-school-logo" src="${appState.schoolLogoUrl}" alt="Logo SDN Jogosari 1"
+                <img id="login-school-logo" src="${appState.schoolLogoUrl}" alt="Logo SDN Jogosari I Pandaan"
                   onerror="handleLogoFallback(this)"
                   class="w-full h-full object-contain" />
                 <div id="login-school-logo-fallback" class="hidden items-center justify-center text-sky-600">
@@ -1529,7 +1554,7 @@
                 </div>
               </div>
               <h1 class="font-display font-black text-2xl text-slate-800">Portal Guru & Tim TPPK</h1>
-              <p class="text-xs text-slate-500 mt-1">SDN Jogosari 1 • Akses Terbatas & Rahasia</p>
+              <p class="text-xs text-slate-500 mt-1">SDN Jogosari I Pandaan • Akses Terbatas & Rahasia</p>
             </div>
 
             ${!appState.isLiveReady ? `
@@ -1615,7 +1640,7 @@
             <div>
               <div class="flex flex-wrap items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-xs font-extrabold">Dashboard TPPK</span>
-                <span class="text-xs font-bold text-slate-500">${escapeHtml(appState.guruUser.jabatan)} • SDN Jogosari 1</span>
+                <span class="text-xs font-bold text-slate-500">${escapeHtml(appState.guruUser.jabatan)} • SDN Jogosari I Pandaan</span>
               </div>
               <h1 class="font-display font-black text-xl sm:text-2xl text-slate-800 mt-1">
                 Selamat Bertugas, ${escapeHtml(appState.guruUser.nama)}
@@ -1782,7 +1807,7 @@
           <div class="lg:col-span-2 space-y-3">
             ${appState.guruEdukasiList.length === 0 ? `
               <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-500">
-                Belum ada materi di tabel <code>konten_edukasi</code>. Saat ini siswa melihat 3 materi bawaan SDN Jogosari 1. Tambahkan materi di sebelah kiri untuk mulai mengelola konten khusus sekolah.
+                Belum ada materi di tabel <code>konten_edukasi</code>. Saat ini siswa melihat 3 materi bawaan SDN Jogosari I Pandaan. Tambahkan materi di sebelah kiri untuk mulai mengelola konten khusus sekolah.
               </div>
             ` : appState.guruEdukasiList.map(item => `
               <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between gap-4">
@@ -2143,7 +2168,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `Rekap_PELITA_TPPK_SDN_Jogosari_1_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `Rekap_PELITA_TPPK_SDN_Jogosari_I_Pandaan_${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
