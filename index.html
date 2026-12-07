@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PELITA JOGOSARI SATU — SDN Jogosari 1</title>
+
+  <!-- Google Fonts: Nunito (ramah anak) & Plus Jakarta Sans (bersih untuk dashboard TPPK) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Nunito', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'Nunito', 'sans-serif'],
+          },
+          colors: {
+            pelita: {
+              50: '#FFFBEB',
+              100: '#FEF3C7',
+              200: '#FDE68A',
+              400: '#FBBF24',
+              500: '#F59E0B',
+              600: '#D97706',
+              700: '#B45309',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Supabase JS Client v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Nunito', 'Plus Jakarta Sans', sans-serif;
+      background-color: #FFFBEB;
+      color: #1E293B;
+      overflow-x: hidden;
+    }
+
+    @keyframes floatPelita {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.35)); }
+      50% { filter: drop-shadow(0 0 18px rgba(245, 158, 11, 0.65)); }
+    }
+
+    .animate-pelita {
+      animation: floatPelita 3.4s ease-in-out infinite, glowPulse 2.8s ease-in-out infinite;
+    }
+
+    .card-bounce {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    .card-bounce:hover {
+      transform: translateY(-4px);
+    }
+    .card-bounce:active {
+      transform: scale(0.98);
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FEF3C7;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #F59E0B;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-b from-amber-50/90 via-amber-50/40 to-sky-50/70">
+
+  <!-- =========================================================
+       TOAST / NOTIFIKASI MENGAMBANG (PENGGANTI ALERT)
+  ========================================================== -->
+  <div id="toast-container" class="fixed bottom-20 md:bottom-6 right-4 left-4 md:left-auto md:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =========================================================
+       HEADER & NAVIGASI UTAMA (TERKUNCI UNTUK PUBLIK)
+  ========================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-amber-200/80 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <!-- Brand & Logo SDN Jogosari 1 -->
+      <button onclick="navigateTo('beranda')" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-500 p-1 flex items-center justify-center shadow-md shadow-amber-200 group-hover:scale-105 transition-transform shrink-0 overflow-hidden">
+          <img id="header-school-logo" src="./logo-sekolah.png" alt="Logo SDN Jogosari 1"
+            onerror="handleLogoFallback(this)"
+            class="w-full h-full object-contain rounded-xl bg-white/95 p-0.5" />
+          <div id="header-school-logo-fallback" class="hidden w-full h-full items-center justify-center text-white">
+            <!-- Fallback Ikon Perisai Sekolah SVG -->
+            <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="rgba(255,255,255,0.25)"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+          </div>
+        </div>
+
+        <div>
+          <span class="font-display font-black text-base sm:text-lg tracking-tight text-slate-800 leading-none block">PELITA JOGOSARI SATU</span>
+          <p class="text-xs font-semibold text-amber-700 mt-0.5">SDN Jogosari 1 • Peduli, Lindungi & Tangani</p>
+        </div>
+      </button>
+
+      <!-- Navigasi Desktop -->
+      <nav class="hidden lg:flex items-center gap-1.5 bg-amber-50/90 p-1.5 rounded-2xl border border-amber-200/70">
+        <button onclick="navigateTo('beranda')" data-nav="beranda" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition-all">Beranda</button>
+        <button onclick="navigateTo('lapor')" data-nav="lapor" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition-all">Cerita Yuk!</button>
+        <button onclick="navigateTo('tiket')" data-nav="tiket" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition-all">Cek Tiket</button>
+        <button onclick="navigateTo('edukasi')" data-nav="edukasi" class="nav-btn px-3.5 py-2 rounded-xl text-sm font-bold transition-all">Pojok Sahabat</button>
+      </nav>
+
+      <!-- Lencana Status Non-Interaktif & Tombol Portal TPPK -->
+      <div class="flex items-center gap-2">
+        <div id="connection-badge" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border select-none bg-amber-50 text-amber-800 border-amber-300">
+          <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
+          <span id="status-label" class="hidden sm:inline">Menunggu Anon Key</span>
+        </div>
+
+        <button onclick="navigateTo('guru')" data-nav="guru" class="nav-btn-guru flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-sky-600 hover:bg-sky-700 text-white shadow-sm shadow-sky-200 transition-all">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>Portal TPPK</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       KONTEN UTAMA (DINAMIS PER HALAMAN)
+  ========================================================== -->
+  <main id="app-content" class="flex-1 max-w-6xl w-full mx-auto px-4 pt-5 pb-24 md:pb-12">
+    <!-- Konten dirender melalui Vanilla JavaScript -->
+  </main>
+
+  <!-- =========================================================
+       NAVIGASI BAWAH KHUSUS MOBILE & TABLET
+  ========================================================== -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-amber-200 px-2 py-1.5 shadow-[0_-4px_16px_rgba(0,0,0,0.05)]">
+    <div class="grid grid-cols-4 gap-1 max-w-md mx-auto">
+      <button onclick="navigateTo('beranda')" data-nav-mobile="beranda" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-bold text-slate-600">
+        <i data-lucide="home" class="w-5 h-5 mb-0.5"></i>
+        <span>Beranda</span>
+      </button>
+      <button onclick="navigateTo('lapor')" data-nav-mobile="lapor" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-bold text-slate-600">
+        <i data-lucide="message-heart" class="w-5 h-5 mb-0.5"></i>
+        <span>Cerita Yuk!</span>
+      </button>
+      <button onclick="navigateTo('tiket')" data-nav-mobile="tiket" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-bold text-slate-600">
+        <i data-lucide="ticket" class="w-5 h-5 mb-0.5"></i>
+        <span>Cek Tiket</span>
+      </button>
+      <button onclick="navigateTo('edukasi')" data-nav-mobile="edukasi" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-bold text-slate-600">
+        <i data-lucide="book-open-check" class="w-5 h-5 mb-0.5"></i>
+        <span>Sahabat</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- =========================================================
+       FOOTER SEKOLAH
+  ========================================================== -->
+  <footer class="hidden md:block border-t border-amber-200/70 bg-white/80 py-6 mt-auto">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+      <div class="flex items-center gap-2 font-semibold text-slate-700">
+        <span class="text-amber-500 text-base">🏮</span>
+        <span>PELITA JOGOSARI SATU — Tim Pencegahan dan Penanganan Kekerasan (TPPK) SDN Jogosari 1</span>
+      </div>
+      <p class="font-medium text-slate-500">"Berani Bercerita, Saling Menjaga, Sekolah Ceria."</p>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       MODAL DETAIL LAPORAN & MEDIASI GURU TPPK
+  ========================================================== -->
+  <div id="modal-detail-laporan" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto">
+    <div id="modal-detail-body" class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-7 shadow-2xl border border-slate-200 my-auto">
+      <!-- Diisi dinamis oleh JS -->
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL BACA KONTEN POJOK SAHABAT
+  ========================================================== -->
+  <div id="modal-edukasi" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div id="modal-edukasi-body" class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl border border-amber-200">
+      <!-- Diisi dinamis oleh JS -->
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT LOGIKA APLIKASI & INTEGRASI SUPABASE LIVE
+  ========================================================== -->
+  <script>
+    // =========================================================================
+    // 1. KONFIGURASI TERKUNCI & SIAP DEPLOY VERCEL
+    //    Tempel Anon Public Key Supabase Anda di dalam tanda kutip di bawah ini
+    // =========================================================================
+    const DEFAULT_SUPABASE_URL = "https://ohjyhffxijxyqhimhuli.supabase.co";
+    const DEFAULT_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9oanloZmZ4aWp4eXFoaW1odWxpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1Njk4MjYsImV4cCI6MjExMjE0NTgyNn0.gG6ufUJLDxZ_ggxu3_Ff_Vc7o_POysnbQ11lCQezIPo";
+    const DEFAULT_LOGO = "./logo-sekolah.png";
+
+    // Nomor WhatsApp resmi Tim TPPK SDN Jogosari 1 (format 628...)
+    const WHATSAPP_TPPK = "6281234567890";
+
+    // Bersihkan sisa data simulasi lama di localStorage agar tidak terjadi konflik state
+    function purgeLegacySimulationStorage() {
+      const legacyKeys = [
+        'pelita_jgs_sb_url',
+        'pelita_jgs_sb_key',
+        'pelita_jgs_custom_logo',
+        'pelita_jgs_mock_laporan',
+        'pelita_jgs_mock_tindak_lanjut',
+        'pelita_jgs_mock_edukasi',
+        'pelita_jgs_guru_session'
+      ];
+      legacyKeys.forEach(k => {
+        try { localStorage.removeItem(k); } catch (e) {}
+      });
+    }
+
+    // Materi edukasi bawaan SDN Jogosari 1 (tampil otomatis jika tabel konten_edukasi masih kosong)
+    const FALLBACK_EDUKASI_LIST = [
+      {
+        id: 'edu-default-1',
+        judul: '3 Langkah Jadi Pahlawan Pelita di Sekolah',
+        kategori: 'poster',
+        ringkasan: 'Pelajari cara sederhana menolong teman yang sedih: Temani, Dengarkan, dan Laporkan ke Bapak/Ibu Guru!',
+        url_konten: '1. TEMANI: Jangan biarkan temanmu sendirian saat dijahili.\n2. DENGARKAN: Katakan "Aku di sini menemanimu, kamu tidak salah."\n3. LAPORKAN: Ceritakan ke Wali Kelas atau lewat aplikasi PELITA JOGOSARI SATU.\n\nIngat: Melapor untuk menolong teman bukanlah mengadu, melainkan keberanian menjaga kebaikan!',
+        aktif: true
+      },
+      {
+        id: 'edu-default-2',
+        judul: 'Kisah Lentera Kecil di Kelas 3B',
+        kategori: 'cerita',
+        ringkasan: 'Cerita tentang Bima yang mengajak teman-temannya berhenti mengejek logat bicara murid pindahan.',
+        url_konten: 'Suatu pagi di SDN Jogosari 1, datang murid baru bernama Arka. Beberapa anak sempat menirukan cara bicara Arka hingga ia menunduk sedih.\n\nBima teringat pesan Pelita: "Perbedaan itu seperti warna-warni pelangi yang membuat sekolah indah." Bima lalu mengajak Arka bermain bola bekel bersama saat istirahat. Akhirnya teman-teman lain ikut bergabung dan meminta maaf kepada Arka.',
+        aktif: true
+      },
+      {
+        id: 'edu-default-3',
+        judul: 'Jempol Baik di Dunia Maya & Grup Chat',
+        kategori: 'video',
+        ringkasan: 'Tips menggunakan HP dan grup WhatsApp kelas dengan kata-kata yang santun dan menyemangati teman.',
+        url_konten: 'Aturan Emas Jempol Baik:\n• Pikirkan dulu sebelum mengetik: "Apakah pesan ini membuat temanku senang atau sedih?"\n• Jangan menyebarkan foto/stiker wajah teman tanpa izin.\n• Jika melihat ejekan di grup kelas, jangan ikut tertawa—segera beri tahu orang tua atau guru.',
+        aktif: true
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: 'Jika kamu melihat temanmu diejek hingga menangis di halaman sekolah, sikap "Pahlawan Pelita" yang paling tepat adalah...',
+        options: [
+          'Ikut tertawa supaya tidak ikut diejek',
+          'Menemani teman tersebut dan mengajak melapor ke Bapak/Ibu Guru',
+          'Pura-pura tidak melihat dan langsung pergi'
+        ],
+        answer: 1,
+        explanation: 'Hebat! Menemani teman yang sedih dan melapor ke guru adalah tanda keberanian dan kepedulian sejati.'
+      },
+      {
+        q: 'Apakah mengejek nama orang tua atau fisik teman termasuk perundungan (bullying)?',
+        options: [
+          'Ya, itu perundungan kata-kata (verbal) yang menyakiti hati teman',
+          'Tidak, kalau cuma bercanda tidak apa-apa',
+          'Hanya kalau dilakukan di luar kelas'
+        ],
+        answer: 0,
+        explanation: 'Tepat sekali! Bercanda yang membuat teman sedih, malu, atau takut bukanlah candaan, melainkan perundungan verbal.'
+      },
+      {
+        q: 'Jika kamu takut namamu diketahui saat melapor di aplikasi PELITA JOGOSARI SATU, apa yang bisa kamu lakukan?',
+        options: [
+          'Tidak usah melapor sama sekali',
+          'Memilih opsi "Kirim Secara Rahasia (Anonim)" dan menyimpan Kode Tiket',
+          'Menulis nama teman lain'
+        ],
+        answer: 1,
+        explanation: 'Benar! Kamu bisa melapor secara rahasia (anonim) dan memantau balasan Tim TPPK menggunakan Kode Tiketmu.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE GLOBAL APLIKASI
+    // =========================================================================
+    let appState = {
+      currentPage: 'beranda',
+      isLiveReady: false,
+      supabaseClient: null,
+      schoolLogoUrl: DEFAULT_LOGO,
+      guruUser: null,
+      guruProfileNotice: '',
+      showLoginPass: false,
+      loginLoading: false,
+      // State Form Lapor
+      laporForm: {
+        pelapor_sebagai: 'siswa',
+        perasaan: 'sedih',
+        kategori: 'verbal',
+        kronologi: '',
+        isAnonim: true,
+        kelas: 'Kelas 4',
+        nama_pelapor: '',
+        audioBlob: null,
+        audioUrl: null,
+        audioDuration: 0,
+        isRecording: false,
+        photoFile: null,
+        submitting: false,
+        submittedTicket: null
+      },
+      // State Cek Tiket
+      tiketQuery: '',
+      tiketResult: null,
+      tiketSearched: false,
+      tiketLoading: false,
+      // State Kuis
+      quizIndex: 0,
+      quizScore: 0,
+      quizAnswered: null,
+      quizFinished: false,
+      // State Dashboard TPPK
+      guruTab: 'laporan',
+      filterStatus: 'semua',
+      filterKategori: 'semua',
+      filterSearch: '',
+      guruLaporanList: [],
+      guruEdukasiList: [],
+      guruDashboardError: ''
+    };
+
+    const KATEGORI_MAP = {
+      verbal: { label: 'Diejek / Kata Kasar', emoji: '🗣️', color: 'bg-amber-100 text-amber-800 border-amber-300', desc: 'Dipanggil julukan buruk, dibentak, atau ditertawakan' },
+      fisik: { label: 'Didorong / Dipukul', emoji: '🖐️', color: 'bg-rose-100 text-rose-800 border-rose-300', desc: 'Dipukul, didorong, dijegal, atau dicubit' },
+      pengucilan: { label: 'Dikucilkan / Dijauhi', emoji: '🥺', color: 'bg-sky-100 text-sky-800 border-sky-300', desc: 'Tidak diajak bermain atau sengaja dijauhi teman' },
+      barang_diambil: { label: 'Barang Diambil / Dirusak', emoji: '🎒', color: 'bg-purple-100 text-purple-800 border-purple-300', desc: 'Alat tulis, tas, atau bekal diambil paksa / disembunyikan' },
+      siber: { label: 'Pesan / Medsos Jahat', emoji: '📱', color: 'bg-indigo-100 text-indigo-800 border-indigo-300', desc: 'Pesan mengejek di grup WA atau game online' },
+      lainnya: { label: 'Hal Tidak Nyaman Lainnya', emoji: '💭', color: 'bg-slate-100 text-slate-800 border-slate-300', desc: 'Kejadian lain yang membuatmu sedih atau takut' }
+    };
+
+    const PERASAAN_MAP = {
+      sedih: { label: 'Sedih', emoji: '😢', bg: 'bg-sky-50 border-sky-300 text-sky-800' },
+      takut: { label: 'Takut', emoji: '😨', bg: 'bg-amber-50 border-amber-300 text-amber-800' },
+      marah: { label: 'Marah', emoji: '😠', bg: 'bg-rose-50 border-rose-300 text-rose-800' },
+      bingung: { label: 'Bingung', emoji: '😕', bg: 'bg-purple-50 border-purple-300 text-purple-800' }
+    };
+
+    const STATUS_MAP = {
+      baru: { label: 'Baru Diterima', badge: 'bg-amber-100 text-amber-800 border-amber-300', step: 1 },
+      diproses: { label: 'Sedang Ditangani TPPK', badge: 'bg-sky-100 text-sky-800 border-sky-300', step: 2 },
+      selesai: { label: 'Selesai & Aman', badge: 'bg-emerald-100 text-emerald-800 border-emerald-300', step: 3 }
+    };
+
+    // =========================================================================
+    // 3. INISIALISASI KONEKSI SUPABASE & LOGO
+    // =========================================================================
+    function handleLogoFallback(imgEl) {
+      if (!imgEl) return;
+      imgEl.classList.add('hidden');
+      const fallbackEl = document.getElementById(imgEl.id + '-fallback');
+      if (fallbackEl) {
+        fallbackEl.classList.remove('hidden');
+        fallbackEl.classList.add('flex');
+      }
+    }
+
+    async function initSupabaseClient() {
+      const url = (DEFAULT_SUPABASE_URL || '').trim();
+      const key = (DEFAULT_SUPABASE_ANON_KEY || '').trim();
+
+      if (url && key && window.supabase) {
+        try {
+          appState.supabaseClient = window.supabase.createClient(url, key);
+          appState.isLiveReady = true;
+
+          // Cek sesi login guru aktif jika ada
+          const { data, error } = await appState.supabaseClient.auth.getSession();
+          if (!error && data && data.session && data.session.user) {
+            await resolveGuruProfile(data.session.user);
+          }
+        } catch (err) {
+          console.error('Kesalahan inisialisasi Supabase:', err);
+          appState.isLiveReady = false;
+          appState.supabaseClient = null;
+        }
+      } else {
+        appState.isLiveReady = false;
+        appState.supabaseClient = null;
+      }
+
+      updateConnectionBadge();
+    }
+
+    // Mengambil profil guru secara tangguh (tidak pernah menyebabkan blank screen)
+    async function resolveGuruProfile(authUser) {
+      const emailName = authUser.email ? authUser.email.split('@')[0] : 'Guru TPPK';
+      // Default fallback aman jika baris profil_guru belum diisi admin
+      let resolvedProfile = {
+        id: authUser.id,
+        email: authUser.email || '',
+        nama: emailName,
+        jabatan: 'Anggota TPPK',
+        hasDbProfile: false
+      };
+      appState.guruProfileNotice = 'Profil lengkap belum terdaftar di tabel profil_guru. Menampilkan identitas bawaan akun.';
+
+      try {
+        const { data: profilData, error: profilError } = await appState.supabaseClient
+          .from('profil_guru')
+          .select('nama_lengkap, jabatan, peran')
+          .eq('id', authUser.id)
+          .maybeSingle();
+
+        if (!profilError && profilData) {
+          resolvedProfile = {
+            id: authUser.id,
+            email: authUser.email || '',
+            nama: profilData.nama_lengkap || emailName,
+            jabatan: profilData.jabatan || 'Anggota TPPK',
+            hasDbProfile: true
+          };
+          appState.guruProfileNotice = '';
+        }
+      } catch (err) {
+        console.warn('Fallback profil guru digunakan:', err);
+      }
+
+      appState.guruUser = resolvedProfile;
+    }
+
+    function updateConnectionBadge() {
+      const badge = document.getElementById('connection-badge');
+      const dot = document.getElementById('status-dot');
+      const label = document.getElementById('status-label');
+      if (!badge || !dot || !label) return;
+
+      if (appState.isLiveReady) {
+        badge.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border select-none bg-emerald-50 text-emerald-800 border-emerald-300';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+        label.textContent = 'Terhubung Live';
+      } else {
+        badge.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border select-none bg-amber-50 text-amber-800 border-amber-300';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse';
+        label.textContent = 'Menunggu Anon Key';
+      }
+    }
+
+    function ensureLiveConfigured() {
+      if (!appState.isLiveReady || !appState.supabaseClient) {
+        showToast('Koneksi database belum aktif: isi DEFAULT_SUPABASE_ANON_KEY pada file index.html terlebih dahulu.', 'warning');
+        return false;
+      }
+      return true;
+    }
+
+    // =========================================================================
+    // 4. HELPER UTILITAS (TOAST, TANGGAL, CLIPBOARD, VOICE RECORDER)
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-700',
+        warning: 'bg-amber-500 text-white border-amber-600',
+        error: 'bg-rose-600 text-white border-rose-700',
+        info: 'bg-slate-800 text-white border-slate-900'
+      };
+      const icons = {
+        success: 'check-circle-2',
+        warning: 'alert-triangle',
+        error: 'x-circle',
+        info: 'sparkles'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-lg border text-sm font-bold transition-all transform translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i data-lucide="${icons[type]}" class="w-5 h-5 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      if (window.lucide) lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function copyTextSafe(text) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Kode "${text}" berhasil disalin! Simpan baik-baik ya.`, 'success');
+      } catch (e) {
+        showToast('Silakan catat atau foto kode tiket tersebut.', 'warning');
+      }
+      document.body.removeChild(temp);
+    }
+
+    function formatTanggal(isoStr) {
+      if (!isoStr) return '-';
+      try {
+        const d = new Date(isoStr);
+        return d.toLocaleDateString('id-ID', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+      } catch (e) {
+        return isoStr;
+      }
+    }
+
+    // Perekam Suara (Voice Note) via MediaRecorder API
+    let mediaRecorderInstance = null;
+    let recordedChunks = [];
+    let recordingTimerInterval = null;
+
+    async function toggleVoiceRecording() {
+      if (appState.laporForm.isRecording) {
+        appState.laporForm.isRecording = false;
+        clearInterval(recordingTimerInterval);
+        if (mediaRecorderInstance && mediaRecorderInstance.state !== 'inactive') {
+          mediaRecorderInstance.stop();
+        } else {
+          renderCurrentPage();
+        }
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('Perangkat atau browser ini tidak mendukung perekam mikrofon. Silakan ketik ceritamu ya.', 'warning');
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        mediaRecorderInstance = new MediaRecorder(stream);
+
+        mediaRecorderInstance.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+        };
+
+        mediaRecorderInstance.onstop = () => {
+          const mimeType = mediaRecorderInstance.mimeType || 'audio/webm';
+          const blob = new Blob(recordedChunks, { type: mimeType });
+          appState.laporForm.audioBlob = blob;
+          appState.laporForm.audioUrl = URL.createObjectURL(blob);
+          stream.getTracks().forEach(t => t.stop());
+          showToast('Rekaman suara berhasil disimpan dan siap dikirim!', 'success');
+          renderCurrentPage();
+        };
+
+        appState.laporForm.audioBlob = null;
+        appState.laporForm.audioUrl = null;
+        appState.laporForm.audioDuration = 0;
+        appState.laporForm.isRecording = true;
+        mediaRecorderInstance.start();
+        renderCurrentPage();
+
+        recordingTimerInterval = setInterval(() => {
+          appState.laporForm.audioDuration += 1;
+          const timerEl = document.getElementById('rec-timer');
+          if (timerEl) timerEl.textContent = `${appState.laporForm.audioDuration} detik`;
+          if (appState.laporForm.audioDuration >= 60) {
+            toggleVoiceRecording();
+          }
+        }, 1000);
+      } catch (err) {
+        appState.laporForm.isRecording = false;
+        showToast('Izin mikrofon ditolak atau tidak tersedia. Kamu tetap bisa mengetik ceritamu di kotak atas.', 'warning');
+        renderCurrentPage();
+      }
+    }
+
+    function clearVoiceRecording() {
+      if (appState.laporForm.audioUrl) {
+        URL.revokeObjectURL(appState.laporForm.audioUrl);
+      }
+      appState.laporForm.audioBlob = null;
+      appState.laporForm.audioUrl = null;
+      appState.laporForm.audioDuration = 0;
+      renderCurrentPage();
+    }
+
+    // =========================================================================
+    // 5. NAVIGASI & RENDER HALAMAN UTAMA
+    // =========================================================================
+    function navigateTo(page) {
+      appState.currentPage = page;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      updateActiveNavStyles();
+      renderCurrentPage();
+    }
+
+    function updateActiveNavStyles() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.nav === appState.currentPage;
+        btn.className = isActive
+          ? 'nav-btn px-3.5 py-2 rounded-xl text-sm font-extrabold bg-amber-500 text-white shadow-sm transition-all'
+          : 'nav-btn px-3.5 py-2 rounded-xl text-sm font-bold text-slate-600 hover:text-amber-700 hover:bg-amber-100/70 transition-all';
+      });
+
+      document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+        const isActive = btn.dataset.navMobile === appState.currentPage;
+        btn.className = isActive
+          ? 'mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-800'
+          : 'mob-nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-xs font-bold text-slate-500 hover:text-amber-700';
+      });
+    }
+
+    async function renderCurrentPage() {
+      const container = document.getElementById('app-content');
+      if (!container) return;
+
+      try {
+        switch (appState.currentPage) {
+          case 'beranda':
+            container.innerHTML = renderBeranda();
+            break;
+          case 'lapor':
+            container.innerHTML = renderCeritaYuk();
+            break;
+          case 'tiket':
+            container.innerHTML = renderCekTiket();
+            break;
+          case 'edukasi':
+            container.innerHTML = await renderPojokSahabat();
+            break;
+          case 'guru':
+            container.innerHTML = await renderPortalGuru();
+            break;
+          default:
+            container.innerHTML = renderBeranda();
+        }
+      } catch (err) {
+        console.error('Kesalahan merender halaman:', err);
+        container.innerHTML = `
+          <div class="max-w-lg mx-auto bg-white rounded-3xl border border-rose-200 p-6 text-center shadow-sm">
+            <div class="text-4xl mb-2">⚠️</div>
+            <h2 class="font-display font-black text-lg text-slate-800">Terjadi Kendala Memuat Halaman</h2>
+            <p class="text-xs text-slate-600 mt-1 mb-4">${escapeHtml(err.message || 'Silakan muat ulang halaman.')}</p>
+            <button onclick="navigateTo('beranda')" class="px-5 py-2.5 rounded-xl bg-amber-500 text-white font-extrabold text-xs">
+              Kembali ke Beranda
+            </button>
+          </div>
+        `;
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------------------
+    // HALAMAN 1: BERANDA RAMAH ANAK
+    // -------------------------------------------------------------------------
+    function renderBeranda() {
+      const waMessage = encodeURIComponent('Halo Bapak/Ibu Guru Tim TPPK SDN Jogosari 1, saya ingin berkonsultasi melalui layanan PELITA JOGOSARI SATU.');
+      const waUrl = `https://wa.me/${WHATSAPP_TPPK}?text=${waMessage}`;
+
+      return `
+        <!-- Hero Banner Hangat -->
+        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-400 p-6 sm:p-10 text-white shadow-xl shadow-amber-200/70 mb-8">
+          <div class="absolute -right-10 -top-10 w-52 h-52 rounded-full bg-white/15 blur-xl pointer-events-none"></div>
+          <div class="absolute -left-10 -bottom-12 w-44 h-44 rounded-full bg-yellow-200/20 blur-lg pointer-events-none"></div>
+
+          <div class="relative z-10 flex flex-col md:flex-row items-center gap-6 md:gap-10">
+            <div class="flex-1 text-center md:text-left">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/25 backdrop-blur-sm text-xs sm:text-sm font-extrabold mb-3">
+                <span>✨</span>
+                <span>SDN Jogosari 1 • Sekolah Ramah Anak</span>
+              </div>
+              <h1 class="font-display font-black text-2xl sm:text-4xl lg:text-[2.6rem] leading-tight mb-3">
+                Berani Bercerita, Saling Menjaga, Sekolah Ceria.
+              </h1>
+              <p class="text-amber-50 text-sm sm:text-base font-semibold leading-relaxed max-w-2xl mb-6">
+                Halo Sahabat <strong>PELITA JOGOSARI SATU</strong>! Kalau kamu atau temanmu mengalami ejekan, didorong, atau hal yang membuat sedih dan takut di sekolah, ceritakan di sini ya. Bapak & Ibu Guru Tim TPPK siap melindungi dengan penuh kasih sayang.
+              </p>
+              <div class="flex flex-wrap items-center justify-center md:justify-start gap-3">
+                <button onclick="navigateTo('lapor')" class="px-6 py-3.5 rounded-2xl bg-white text-amber-700 hover:bg-amber-50 font-display font-black text-base shadow-lg shadow-amber-700/20 flex items-center gap-2 card-bounce">
+                  <span class="text-xl">💌</span>
+                  <span>Cerita Yuk Sekarang!</span>
+                </button>
+                <button onclick="navigateTo('tiket')" class="px-5 py-3.5 rounded-2xl bg-amber-700/35 hover:bg-amber-700/50 border border-white/40 text-white font-bold text-sm sm:text-base flex items-center gap-2 transition">
+                  <i data-lucide="search" class="w-4 h-4"></i>
+                  <span>Cek Kode Tiket</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Kartu Logo SDN Jogosari 1 -->
+            <div class="w-44 sm:w-56 shrink-0 flex flex-col items-center">
+              <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-full bg-white/95 backdrop-blur-md border-4 border-white/70 flex items-center justify-center shadow-xl p-4 animate-pelita">
+                <img id="hero-school-logo" src="${appState.schoolLogoUrl}" alt="Logo SDN Jogosari 1"
+                  onerror="handleLogoFallback(this)"
+                  class="w-full h-full object-contain" />
+                <div id="hero-school-logo-fallback" class="hidden flex-col items-center justify-center text-amber-500">
+                  <svg class="w-20 h-20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="#FEF3C7"/>
+                    <path d="M9 12l2 2 4-4"/>
+                  </svg>
+                </div>
+              </div>
+              <span class="mt-3 px-3.5 py-1 rounded-full bg-white/95 text-amber-800 text-xs font-black shadow-sm">
+                SDN Jogosari 1
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4 Kartu Aksi Utama -->
+        <section class="mb-9">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-display font-black text-lg sm:text-xl text-slate-800">Pilih Menu Sahabat</h2>
+            <span class="text-xs font-bold text-slate-500">Rahasia & Aman untuk Siswa</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Kartu 1 -->
+            <button onclick="navigateTo('lapor')" class="card-bounce text-left p-5 rounded-3xl bg-white border-2 border-amber-200 hover:border-amber-400 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="w-14 h-14 rounded-2xl bg-amber-100 text-3xl flex items-center justify-center mb-4">💌</div>
+                <h3 class="font-display font-black text-lg text-slate-800 mb-1">Cerita Yuk!</h3>
+                <p class="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">
+                  Lapor kejadian perundungan lewat tulisan, emoji, atau rekaman suara. Bisa tanpa menyebut nama!
+                </p>
+              </div>
+              <div class="mt-4 inline-flex items-center gap-1 text-xs font-extrabold text-amber-700">
+                <span>Mulai Bercerita</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </div>
+            </button>
+
+            <!-- Kartu 2 -->
+            <button onclick="navigateTo('tiket')" class="card-bounce text-left p-5 rounded-3xl bg-white border-2 border-sky-200 hover:border-sky-400 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="w-14 h-14 rounded-2xl bg-sky-100 text-3xl flex items-center justify-center mb-4">🎫</div>
+                <h3 class="font-display font-black text-lg text-slate-800 mb-1">Cek Kabar Laporanku</h3>
+                <p class="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">
+                  Masukkan Kode Tiketmu untuk melihat apakah Tim TPPK sudah membaca dan membalas ceritamu.
+                </p>
+              </div>
+              <div class="mt-4 inline-flex items-center gap-1 text-xs font-extrabold text-sky-700">
+                <span>Masukkan Kode Tiket</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </div>
+            </button>
+
+            <!-- Kartu 3 -->
+            <button onclick="navigateTo('edukasi')" class="card-bounce text-left p-5 rounded-3xl bg-white border-2 border-emerald-200 hover:border-emerald-400 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-3xl flex items-center justify-center mb-4">🌟</div>
+                <h3 class="font-display font-black text-lg text-slate-800 mb-1">Pojok Sahabat</h3>
+                <p class="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">
+                  Baca cerita seru tentang persahabatan dan ikuti Kuis Pahlawan Pelita untuk mengumpulkan bintang!
+                </p>
+              </div>
+              <div class="mt-4 inline-flex items-center gap-1 text-xs font-extrabold text-emerald-700">
+                <span>Belajar & Main Kuis</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </div>
+            </button>
+
+            <!-- Kartu 4 -->
+            <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="card-bounce text-left p-5 rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white shadow-md shadow-emerald-200 flex flex-col justify-between">
+              <div>
+                <div class="w-14 h-14 rounded-2xl bg-white/20 text-3xl flex items-center justify-center mb-4">📞</div>
+                <h3 class="font-display font-black text-lg mb-1">Bantuan Cepat TPPK</h3>
+                <p class="text-xs sm:text-sm text-emerald-50 font-medium leading-relaxed">
+                  Butuh bicara langsung segera? Hubungi WhatsApp resmi Guru Piket / Tim TPPK SDN Jogosari 1.
+                </p>
+              </div>
+              <div class="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold bg-white/20 w-fit px-3 py-1.5 rounded-xl">
+                <span>Chat WhatsApp TPPK</span>
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+              </div>
+            </a>
+          </div>
+        </section>
+
+        <!-- Janji Perlindungan Sekolah -->
+        <section class="rounded-3xl bg-white border border-amber-200/80 p-6 sm:p-7 shadow-sm">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 text-2xl">🛡️</div>
+            <div>
+              <h3 class="font-display font-black text-base sm:text-lg text-slate-800">3 Janji Perlindungan Tim TPPK SDN Jogosari 1</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                <strong>1. Identitas Dirahasiakan:</strong> Hanya Tim Guru TPPK terverifikasi yang dapat membaca laporan.
+                <strong>2. Didengarkan Tanpa Dihakimi:</strong> Kami percaya dan mendampingi setiap siswa.
+                <strong>3. Penyelesaian Mendidik:</strong> Mengutamakan pemulihan rasa aman dan kerukunan bersama.
+              </p>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // HALAMAN 2: CERITA YUK! (FORMULIR PELAPORAN RAMAH ANAK)
+    // -------------------------------------------------------------------------
+    function renderCeritaYuk() {
+      const f = appState.laporForm;
+
+      if (f.submittedTicket) {
+        const kode = escapeHtml(f.submittedTicket.kode_tiket);
+        return `
+          <div class="max-w-xl mx-auto bg-white rounded-3xl border-2 border-emerald-300 p-6 sm:p-8 text-center shadow-xl shadow-emerald-100/70">
+            <div class="w-20 h-20 rounded-full bg-emerald-100 text-5xl flex items-center justify-center mx-auto mb-4 animate-bounce">
+              🌟
+            </div>
+            <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-2">
+              Ceritamu Berhasil Terkirim!
+            </span>
+            <h2 class="font-display font-black text-2xl sm:text-3xl text-slate-800 mb-2">
+              Terima Kasih Sudah Berani Bercerita!
+            </h2>
+            <p class="text-sm text-slate-600 font-medium leading-relaxed mb-6">
+              Kamu sangat hebat karena sudah menjaga kebaikan di SDN Jogosari 1. Bapak/Ibu Guru Tim TPPK akan segera membaca dan membantumu dengan aman.
+            </p>
+
+            <div class="bg-amber-50 border-2 border-dashed border-amber-400 rounded-2xl p-5 mb-6">
+              <p class="text-xs font-extrabold text-amber-800 uppercase tracking-wider mb-1">Kode Tiket Rahasiamu</p>
+              <div class="flex items-center justify-center gap-3 my-2">
+                <span class="font-display font-black text-3xl sm:text-4xl tracking-widest text-slate-900 select-all">${kode}</span>
+                <button type="button" onclick="copyTextSafe('${kode}')" class="p-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white shadow-sm" title="Salin Kode Tiket">
+                  <i data-lucide="copy" class="w-5 h-5"></i>
+                </button>
+              </div>
+              <p class="text-xs text-amber-800 font-semibold">
+                Catat atau foto kode di atas ya! Gunakan kode ini di menu <strong>Cek Tiket</strong> untuk melihat balasan dari Tim TPPK.
+              </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <button type="button" onclick="goTrackSubmittedTicket('${kode}')" class="w-full sm:w-auto px-6 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-sm flex items-center justify-center gap-2">
+                <i data-lucide="ticket" class="w-4 h-4"></i>
+                <span>Lihat Status Tiket Ini</span>
+              </button>
+              <button type="button" onclick="resetLaporForm()" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+                Kirim Cerita Baru
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="max-w-3xl mx-auto">
+          <div class="text-center mb-6">
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold mb-2">
+              <span>💌</span>
+              <span>Ruang Cerita Aman SDN Jogosari 1</span>
+            </span>
+            <h1 class="font-display font-black text-2xl sm:text-3xl text-slate-800">Cerita Yuk! Apa yang Terjadi?</h1>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">Tidak perlu takut atau malu. Ceritamu dijaga kerahasiaannya oleh Tim Guru TPPK.</p>
+          </div>
+
+          <form onsubmit="handleLaporSubmit(event)" class="space-y-6">
+            <!-- LANGKAH 1: SIAPA YANG BERCERITA -->
+            <div class="bg-white rounded-3xl border border-amber-200 p-5 sm:p-6 shadow-sm">
+              <label class="block font-display font-black text-base text-slate-800 mb-3">
+                1. Siapa yang sedang bercerita hari ini?
+              </label>
+              <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+                ${[
+                  { id: 'siswa', label: 'Aku Sendiri', emoji: '🧒' },
+                  { id: 'teman_saksi', label: 'Teman / Saksi', emoji: '🤝' },
+                  { id: 'orang_tua', label: 'Orang Tua', emoji: '👨‍👩‍👧' }
+                ].map(item => `
+                  <button type="button" onclick="setLaporField('pelapor_sebagai', '${item.id}')"
+                    class="p-3.5 rounded-2xl border-2 text-center transition-all ${f.pelapor_sebagai === item.id ? 'border-amber-500 bg-amber-50 shadow-sm scale-[1.02]' : 'border-slate-200 hover:border-amber-300 bg-white'}">
+                    <div class="text-2xl sm:text-3xl mb-1">${item.emoji}</div>
+                    <div class="text-xs sm:text-sm font-extrabold text-slate-800">${item.label}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- LANGKAH 2: PERASAAN SAAT INI -->
+            <div class="bg-white rounded-3xl border border-amber-200 p-5 sm:p-6 shadow-sm">
+              <label class="block font-display font-black text-base text-slate-800 mb-3">
+                2. Bagaimana perasaanmu sekarang?
+              </label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                ${Object.entries(PERASAAN_MAP).map(([key, val]) => `
+                  <button type="button" onclick="setLaporField('perasaan', '${key}')"
+                    class="p-3.5 rounded-2xl border-2 text-center transition-all ${f.perasaan === key ? `${val.bg} border-current shadow-sm scale-[1.02]` : 'border-slate-200 hover:border-slate-300 bg-white'}">
+                    <div class="text-3xl sm:text-4xl mb-1">${val.emoji}</div>
+                    <div class="text-xs sm:text-sm font-extrabold">${val.label}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- LANGKAH 3: JENIS KEJADIAN -->
+            <div class="bg-white rounded-3xl border border-amber-200 p-5 sm:p-6 shadow-sm">
+              <label class="block font-display font-black text-base text-slate-800 mb-3">
+                3. Kejadian apa yang dialami?
+              </label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${Object.entries(KATEGORI_MAP).map(([key, val]) => `
+                  <button type="button" onclick="setLaporField('kategori', '${key}')"
+                    class="p-3.5 rounded-2xl border-2 text-left flex items-start gap-3 transition-all ${f.kategori === key ? 'border-sky-500 bg-sky-50/80 shadow-sm' : 'border-slate-200 hover:border-sky-300 bg-white'}">
+                    <span class="text-2xl sm:text-3xl shrink-0 mt-0.5">${val.emoji}</span>
+                    <div>
+                      <div class="text-sm font-extrabold text-slate-800">${val.label}</div>
+                      <div class="text-xs text-slate-500 mt-0.5">${val.desc}</div>
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- LANGKAH 4: CERITA TULISAN / REKAM SUARA / FOTO -->
+            <div class="bg-white rounded-3xl border border-amber-200 p-5 sm:p-6 shadow-sm space-y-4">
+              <div>
+                <label for="input-kronologi" class="block font-display font-black text-base text-slate-800 mb-1">
+                  4. Ceritakan kejadiannya ya
+                </label>
+                <p class="text-xs text-slate-500 mb-2.5">
+                  Bantu Tim TPPK tahu: <strong>Kapan</strong> kejadiannya, <strong>di mana</strong> (kelas/kantin/halaman), dan <strong>apa</strong> yang terjadi?
+                </p>
+                <textarea id="input-kronologi" rows="4" oninput="appState.laporForm.kronologi = this.value"
+                  placeholder="Contoh: Tadi waktu jam istirahat di dekat perpustakaan, aku didorong dan diejek..."
+                  class="w-full p-3.5 rounded-2xl border-2 border-slate-200 focus:border-amber-400 focus:outline-none text-sm font-medium text-slate-800">${escapeHtml(f.kronologi)}</textarea>
+              </div>
+
+              <!-- Fitur Rekam Suara (Voice Note) untuk Kelas Rendah -->
+              <div class="p-4 rounded-2xl bg-sky-50/90 border border-sky-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div class="flex items-center gap-1.5 text-sm font-extrabold text-sky-900">
+                      <span>🎙️</span>
+                      <span>Malas mengetik? Rekam Suara Saja!</span>
+                    </div>
+                    <p class="text-xs text-sky-700 mt-0.5">Cocok untuk adik-adik Kelas 1–3 agar lebih mudah bercerita (maksimal 60 detik).</p>
+                  </div>
+
+                  <button type="button" onclick="toggleVoiceRecording()"
+                    class="px-4 py-2.5 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm transition ${f.isRecording ? 'bg-rose-600 text-white animate-pulse' : 'bg-sky-600 hover:bg-sky-700 text-white'}">
+                    <i data-lucide="${f.isRecording ? 'square' : 'mic'}" class="w-4 h-4"></i>
+                    <span>${f.isRecording ? 'Selesai Rekam' : 'Mulai Rekam Suara'}</span>
+                  </button>
+                </div>
+
+                ${f.isRecording ? `
+                  <div class="mt-3 flex items-center gap-2 text-xs font-extrabold text-rose-600">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-600 animate-ping"></span>
+                    <span>Sedang merekam suaramu... (<span id="rec-timer">${f.audioDuration} detik</span>)</span>
+                  </div>
+                ` : ''}
+
+                ${f.audioBlob ? `
+                  <div class="mt-3 p-3 rounded-xl bg-white border border-sky-200 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 text-xs font-extrabold text-emerald-700">
+                      <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                      <span>Rekaman suara tersimpan (${f.audioDuration} detik)</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      ${f.audioUrl ? `<audio controls src="${f.audioUrl}" class="h-8 max-w-[200px]"></audio>` : ''}
+                      <button type="button" onclick="clearVoiceRecording()" class="text-xs font-bold text-rose-600 hover:underline">Hapus</button>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+
+              <!-- Unggah Foto Bukti Opsional -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="flex items-center gap-2.5">
+                  <span class="text-xl">📷</span>
+                  <div>
+                    <div class="text-xs font-extrabold text-slate-800">Lampirkan Foto Bukti (Jika Ada)</div>
+                    <div class="text-[11px] text-slate-500">Misalnya foto buku robek atau tangkapan layar chat (maks. 5 MB)</div>
+                  </div>
+                </div>
+                <label class="cursor-pointer px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-xs font-extrabold text-slate-700 text-center">
+                  <span>${f.photoFile ? 'Ganti Foto' : 'Pilih Foto'}</span>
+                  <input type="file" accept="image/*" onchange="handlePhotoUpload(event)" class="hidden" />
+                </label>
+              </div>
+              ${f.photoFile ? `
+                <div class="flex items-center justify-between bg-emerald-50 border border-emerald-200 px-3.5 py-2 rounded-xl text-xs font-bold text-emerald-800">
+                  <span>📎 Foto terpilih: ${escapeHtml(f.photoFile.name)}</span>
+                  <button type="button" onclick="removePhotoUpload()" class="text-rose-600 hover:underline">Hapus</button>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- LANGKAH 5: IDENTITAS ANONIM ATAU SEBUTKAN NAMA -->
+            <div class="bg-white rounded-3xl border border-amber-200 p-5 sm:p-6 shadow-sm">
+              <div class="flex items-center justify-between gap-4">
+                <div class="flex items-start gap-3">
+                  <span class="text-2xl">🕵️</span>
+                  <div>
+                    <div class="font-display font-black text-base text-slate-800">Kirim Secara Rahasia (Anonim)</div>
+                    <p class="text-xs text-slate-500">Jika aktif, namamu tidak akan dicatat sama sekali.</p>
+                  </div>
+                </div>
+                <button type="button" onclick="toggleAnonim()"
+                  class="w-14 h-8 rounded-full p-1 transition-colors shrink-0 ${f.isAnonim ? 'bg-emerald-500' : 'bg-slate-300'}">
+                  <div class="w-6 h-6 rounded-full bg-white shadow transform transition-transform ${f.isAnonim ? 'translate-x-6' : 'translate-x-0'}"></div>
+                </button>
+              </div>
+
+              ${!f.isAnonim ? `
+                <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label class="block text-xs font-extrabold text-slate-700 mb-1">Kelas Berapa?</label>
+                    <select onchange="appState.laporForm.kelas = this.value" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold bg-white">
+                      ${['Kelas 1', 'Kelas 2', 'Kelas 3', 'Kelas 4', 'Kelas 5', 'Kelas 6'].map(kls => `
+                        <option value="${kls}" ${f.kelas === kls ? 'selected' : ''}>${kls}</option>
+                      `).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-extrabold text-slate-700 mb-1">Nama Lengkap (Opsional)</label>
+                    <input type="text" value="${escapeHtml(f.nama_pelapor)}" oninput="appState.laporForm.nama_pelapor = this.value"
+                      placeholder="Tulis namamu di sini..."
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium" />
+                  </div>
+                </div>
+              ` : `
+                <div class="mt-3 px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-bold">
+                  ✅ Mode Rahasia Aktif: Laporanmu tetap akan ditangani Tim TPPK lewat Kode Tiket.
+                </div>
+              `}
+            </div>
+
+            <!-- TOMBOL KIRIM -->
+            <button type="submit" ${f.submitting ? 'disabled' : ''}
+              class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 disabled:opacity-60 text-white font-display font-black text-base sm:text-lg shadow-lg shadow-amber-200 flex items-center justify-center gap-2 card-bounce">
+              <i data-lucide="send" class="w-5 h-5"></i>
+              <span>${f.submitting ? 'Sedang Mengirim Ceritamu...' : 'Kirim Ceritaku ke Tim TPPK'}</span>
+            </button>
+          </form>
+        </div>
+      `;
+    }
+
+    function setLaporField(field, value) {
+      appState.laporForm[field] = value;
+      renderCurrentPage();
+    }
+
+    function toggleAnonim() {
+      appState.laporForm.isAnonim = !appState.laporForm.isAnonim;
+      renderCurrentPage();
+    }
+
+    function handlePhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        showToast('Ukuran foto maksimal 5 MB ya.', 'warning');
+        return;
+      }
+      appState.laporForm.photoFile = file;
+      renderCurrentPage();
+    }
+
+    function removePhotoUpload() {
+      appState.laporForm.photoFile = null;
+      renderCurrentPage();
+    }
+
+    async function handleLaporSubmit(event) {
+      event.preventDefault();
+      if (!ensureLiveConfigured()) return;
+
+      const f = appState.laporForm;
+      if (!f.kronologi.trim() && !f.audioBlob) {
+        showToast('Yuk tulis ceritamu sedikit atau rekam suaramu dulu ya!', 'warning');
+        return;
+      }
+
+      f.submitting = true;
+      renderCurrentPage();
+
+      try {
+        let uploadedPath = null;
+        const fileToUpload = f.audioBlob || f.photoFile;
+
+        // Unggah lampiran media ke bucket privat 'bukti-laporan' dengan fallback tetap simpan teks jika gagal
+        if (fileToUpload) {
+          try {
+            const ext = f.audioBlob ? 'webm' : (f.photoFile.name.split('.').pop() || 'jpg');
+            const fileName = `bukti_${Date.now()}_${Math.random().toString(36).substring(2, 7)}.${ext}`;
+            const { data: uploadData, error: uploadError } = await appState.supabaseClient
+              .storage
+              .from('bukti-laporan')
+              .upload(fileName, fileToUpload, {
+                contentType: fileToUpload.type || (f.audioBlob ? 'audio/webm' : 'image/jpeg'),
+                upsert: false
+              });
+
+            if (uploadError) {
+              console.warn('Upload media gagal, laporan teks tetap dilanjutkan:', uploadError.message);
+              showToast('Lampiran media tidak dapat diunggah, laporan tulisanmu tetap dikirim.', 'info');
+            } else if (uploadData && uploadData.path) {
+              uploadedPath = uploadData.path;
+            }
+          } catch (mediaErr) {
+            console.warn('Pengecualian upload media:', mediaErr);
+          }
+        }
+
+        const insertPayload = {
+          pelapor_sebagai: f.pelapor_sebagai,
+          nama_pelapor: f.isAnonim ? null : (f.nama_pelapor.trim() || null),
+          kelas: f.isAnonim ? 'Anonim' : f.kelas,
+          perasaan: f.perasaan,
+          kategori: f.kategori,
+          kronologi: f.kronologi.trim() || '(Laporan disampaikan melalui rekaman suara)',
+          url_media: uploadedPath
+        };
+
+        const { data, error } = await appState.supabaseClient
+          .from('laporan')
+          .insert([insertPayload])
+          .select('kode_tiket, waktu_lapor, kategori, status')
+          .single();
+
+        if (error) throw error;
+
+        f.submittedTicket = data;
+        showToast('Ceritamu berhasil terkirim dengan aman ke Tim TPPK!', 'success');
+      } catch (err) {
+        console.error('Gagal mengirim laporan:', err);
+        showToast('Kendala mengirim laporan: ' + (err.message || 'Periksa koneksi internet'), 'error');
+      } finally {
+        f.submitting = false;
+        renderCurrentPage();
+      }
+    }
+
+    function resetLaporForm() {
+      if (appState.laporForm.audioUrl) {
+        URL.revokeObjectURL(appState.laporForm.audioUrl);
+      }
+      appState.laporForm = {
+        pelapor_sebagai: 'siswa',
+        perasaan: 'sedih',
+        kategori: 'verbal',
+        kronologi: '',
+        isAnonim: true,
+        kelas: 'Kelas 4',
+        nama_pelapor: '',
+        audioBlob: null,
+        audioUrl: null,
+        audioDuration: 0,
+        isRecording: false,
+        photoFile: null,
+        submitting: false,
+        submittedTicket: null
+      };
+      renderCurrentPage();
+    }
+
+    function goTrackSubmittedTicket(kode) {
+      appState.tiketQuery = kode;
+      navigateTo('tiket');
+      searchTicketAction();
+    }
+
+    // -------------------------------------------------------------------------
+    // HALAMAN 3: CEK TIKET (PELACAKAN STATUS VIA RPC SUPABASE)
+    // -------------------------------------------------------------------------
+    function renderCekTiket() {
+      const res = appState.tiketResult;
+      const step = res ? (STATUS_MAP[res.status]?.step || 1) : 0;
+
+      return `
+        <div class="max-w-2xl mx-auto">
+          <div class="text-center mb-6">
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-extrabold mb-2">
+              <span>🎫</span>
+              <span>Pelacakan Rahasia</span>
+            </span>
+            <h1 class="font-display font-black text-2xl sm:text-3xl text-slate-800">Cek Kabar Laporanku</h1>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">Masukkan Kode Tiket yang kamu dapatkan setelah mengirim cerita.</p>
+          </div>
+
+          <!-- Form Pencarian Kode Tiket -->
+          <div class="bg-white rounded-3xl border border-sky-200 p-5 sm:p-6 shadow-sm mb-6">
+            <form onsubmit="event.preventDefault(); searchTicketAction();" class="flex flex-col sm:flex-row gap-2.5">
+              <input type="text" value="${escapeHtml(appState.tiketQuery)}" oninput="appState.tiketQuery = this.value.toUpperCase()"
+                placeholder="Contoh: JGS-8A4F2"
+                class="flex-1 px-4 py-3.5 rounded-2xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none font-display font-black text-lg tracking-wider uppercase text-slate-800" />
+              <button type="submit" ${appState.tiketLoading ? 'disabled' : ''} class="px-6 py-3.5 rounded-2xl bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white font-display font-black text-base shadow-sm flex items-center justify-center gap-2">
+                <i data-lucide="search" class="w-5 h-5"></i>
+                <span>${appState.tiketLoading ? 'Memeriksa...' : 'Cek Status'}</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Hasil Pelacakan -->
+          ${appState.tiketSearched && !appState.tiketLoading && !res ? `
+            <div class="bg-white rounded-3xl border border-rose-200 p-6 text-center">
+              <div class="text-4xl mb-2">🔍</div>
+              <h3 class="font-display font-black text-lg text-slate-800">Kode Tiket Tidak Ditemukan</h3>
+              <p class="text-xs sm:text-sm text-slate-600 mt-1">Periksa kembali huruf dan angka pada kode tiketmu (contoh: <strong>JGS-8A4F2</strong>).</p>
+            </div>
+          ` : ''}
+
+          ${res ? `
+            <div class="bg-white rounded-3xl border-2 border-sky-200 p-6 sm:p-7 shadow-md space-y-6">
+              <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-100">
+                <div>
+                  <span class="text-xs font-bold text-slate-400">KODE TIKET</span>
+                  <h2 class="font-display font-black text-2xl text-slate-900">${escapeHtml(res.kode_tiket)}</h2>
+                </div>
+                <div class="text-right">
+                  <span class="inline-block px-3 py-1 rounded-full text-xs font-extrabold border ${STATUS_MAP[res.status]?.badge || STATUS_MAP.baru.badge}">
+                    ${STATUS_MAP[res.status]?.label || 'Baru Diterima'}
+                  </span>
+                  <p class="text-[11px] text-slate-400 mt-1">Dikirim: ${formatTanggal(res.waktu_lapor)}</p>
+                </div>
+              </div>
+
+              <!-- Garis Waktu Progress 3 Tahap -->
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="p-3 rounded-2xl ${step >= 1 ? 'bg-emerald-50 border border-emerald-300 text-emerald-900' : 'bg-slate-50 text-slate-400'}">
+                  <div class="text-2xl mb-1">📩</div>
+                  <div class="text-xs font-extrabold">1. Baru Diterima</div>
+                </div>
+                <div class="p-3 rounded-2xl ${step >= 2 ? 'bg-sky-50 border border-sky-300 text-sky-900' : 'bg-slate-50 text-slate-400'}">
+                  <div class="text-2xl mb-1">👩‍🏫</div>
+                  <div class="text-xs font-extrabold">2. Ditangani TPPK</div>
+                </div>
+                <div class="p-3 rounded-2xl ${step >= 3 ? 'bg-amber-50 border border-amber-300 text-amber-900' : 'bg-slate-50 text-slate-400'}">
+                  <div class="text-2xl mb-1">🌈</div>
+                  <div class="text-xs font-extrabold">3. Selesai & Aman</div>
+                </div>
+              </div>
+
+              <!-- Kotak Pesan dari Bapak/Ibu Guru TPPK -->
+              <div class="rounded-2xl bg-gradient-to-br from-amber-50 to-yellow-50 border border-amber-300 p-5">
+                <div class="flex items-center gap-2 text-sm font-extrabold text-amber-900 mb-2">
+                  <span class="text-xl">💌</span>
+                  <span>Pesan dari Bapak/Ibu Guru TPPK:</span>
+                </div>
+                <p class="text-sm text-slate-700 font-semibold leading-relaxed">
+                  ${res.pesan_untuk_siswa
+                    ? `"${escapeHtml(res.pesan_untuk_siswa)}"`
+                    : 'Laporanmu sudah masuk ke kotak aman Tim Guru TPPK SDN Jogosari 1 dan sedang menunggu giliran dibaca. Tetap semangat ya, Nak!'}
+                </p>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    async function searchTicketAction() {
+      if (!ensureLiveConfigured()) return;
+      const cleanCode = appState.tiketQuery.trim().toUpperCase();
+      if (!cleanCode) {
+        showToast('Masukkan kode tiket terlebih dahulu ya.', 'warning');
+        return;
+      }
+
+      appState.tiketLoading = true;
+      renderCurrentPage();
+
+      try {
+        const { data, error } = await appState.supabaseClient
+          .rpc('cek_status_tiket', { p_kode_tiket: cleanCode });
+
+        if (error) throw error;
+        appState.tiketResult = (data && data.length > 0) ? data[0] : null;
+        appState.tiketSearched = true;
+      } catch (err) {
+        console.error('Error cek tiket:', err);
+        showToast('Gagal memeriksa tiket: ' + (err.message || 'Terjadi kesalahan'), 'error');
+      } finally {
+        appState.tiketLoading = false;
+        renderCurrentPage();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // HALAMAN 4: POJOK SAHABAT (EDUKASI & KUIS EMPATI)
+    // -------------------------------------------------------------------------
+    async function renderPojokSahabat() {
+      let kontenList = FALLBACK_EDUKASI_LIST;
+
+      if (appState.isLiveReady && appState.supabaseClient) {
+        try {
+          const { data, error } = await appState.supabaseClient
+            .from('konten_edukasi')
+            .select('*')
+            .eq('aktif', true)
+            .order('dibuat_pada', { ascending: false });
+
+          if (!error && data && data.length > 0) {
+            kontenList = data;
+          }
+        } catch (err) {
+          console.warn('Menggunakan materi edukasi bawaan:', err);
+        }
+      }
+
+      const q = QUIZ_QUESTIONS[appState.quizIndex];
+      const katBadge = {
+        poster: { label: 'Poster Pelita', emoji: '🖼️', color: 'bg-amber-100 text-amber-800' },
+        cerita: { label: 'Cerita Sahabat', emoji: '📖', color: 'bg-sky-100 text-sky-800' },
+        video: { label: 'Tips Jempol Baik', emoji: '💡', color: 'bg-emerald-100 text-emerald-800' },
+        kuis: { label: 'Tantangan', emoji: '🎯', color: 'bg-purple-100 text-purple-800' }
+      };
+
+      return `
+        <div class="space-y-8">
+          <div class="text-center max-w-2xl mx-auto">
+            <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-2">
+              <span>🌟</span>
+              <span>Belajar Empati & Persahabatan</span>
+            </span>
+            <h1 class="font-display font-black text-2xl sm:text-3xl text-slate-800">Pojok Sahabat SDN Jogosari 1</h1>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">Yuk baca kisah seru tentang saling menghargai dan uji pengetahuanmu di Kuis Pahlawan Pelita!</p>
+          </div>
+
+          <!-- Kartu Materi Edukasi -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${kontenList.map((item, index) => {
+              const b = katBadge[item.kategori] || katBadge.poster;
+              return `
+                <div class="card-bounce bg-white rounded-3xl border border-amber-200 p-5 shadow-sm flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                      <span class="px-3 py-1 rounded-full text-xs font-extrabold ${b.color}">${b.emoji} ${b.label}</span>
+                    </div>
+                    <h3 class="font-display font-black text-lg text-slate-800 mb-2">${escapeHtml(item.judul)}</h3>
+                    <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escapeHtml(item.ringkasan || '')}</p>
+                  </div>
+                  <button type="button" data-edu-idx="${index}" onclick="openEdukasiByIndex(${index})"
+                    class="mt-5 w-full py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-xs flex items-center justify-center gap-1.5 transition">
+                    <span>Baca Selengkapnya</span>
+                    <i data-lucide="book-open" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Kuis Interaktif Pahlawan Pelita -->
+          <div class="bg-gradient-to-br from-sky-500 to-indigo-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-sky-200/70">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2">
+                <span class="text-2xl">🏆</span>
+                <h2 class="font-display font-black text-xl sm:text-2xl">Kuis Pahlawan Pelita</h2>
+              </div>
+              <span class="px-3.5 py-1 rounded-full bg-white/20 text-xs font-extrabold">
+                Bintangmu: ${'⭐'.repeat(appState.quizScore) || '0 Bintang'}
+              </span>
+            </div>
+
+            ${appState.quizFinished ? `
+              <div class="bg-white text-slate-800 rounded-2xl p-6 text-center">
+                <div class="text-5xl mb-2">${appState.quizScore === 3 ? '🥇' : '🌟'}</div>
+                <h3 class="font-display font-black text-xl sm:text-2xl mb-1">
+                  Hebat! Kamu Mengumpulkan ${appState.quizScore} dari ${QUIZ_QUESTIONS.length} Bintang!
+                </h3>
+                <p class="text-sm text-slate-600 mb-5">
+                  Kamu siap menjadi Pahlawan Pelita yang menjaga teman-teman di SDN Jogosari 1 agar selalu ceria!
+                </p>
+                <button type="button" onclick="resetQuiz()" class="px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-sm">
+                  Main Kuis Lagi
+                </button>
+              </div>
+            ` : `
+              <div class="bg-white text-slate-800 rounded-2xl p-5 sm:p-6">
+                <div class="text-xs font-extrabold text-sky-600 mb-1">Pertanyaan ${appState.quizIndex + 1} dari ${QUIZ_QUESTIONS.length}</div>
+                <h3 class="font-display font-black text-base sm:text-lg text-slate-800 mb-4">${q.q}</h3>
+
+                <div class="space-y-2.5">
+                  ${q.options.map((opt, idx) => {
+                    let btnClass = 'border-slate-200 hover:border-sky-400 bg-slate-50';
+                    if (appState.quizAnswered !== null) {
+                      if (idx === q.answer) btnClass = 'border-emerald-500 bg-emerald-50 text-emerald-900';
+                      else if (idx === appState.quizAnswered) btnClass = 'border-rose-400 bg-rose-50 text-rose-900';
+                    }
+                    return `
+                      <button type="button" ${appState.quizAnswered !== null ? 'disabled' : ''} onclick="answerQuiz(${idx})"
+                        class="w-full text-left p-3.5 rounded-xl border-2 text-xs sm:text-sm font-bold transition ${btnClass}">
+                        ${opt}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+
+                ${appState.quizAnswered !== null ? `
+                  <div class="mt-4 p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs sm:text-sm text-amber-900 font-semibold flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <span>${q.explanation}</span>
+                    <button type="button" onclick="nextQuizQuestion()" class="px-4 py-2 rounded-xl bg-sky-600 text-white font-extrabold text-xs shrink-0">
+                      ${appState.quizIndex + 1 < QUIZ_QUESTIONS.length ? 'Lanjut →' : 'Lihat Hasil ★'}
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // Simpan daftar edukasi terakhir yang dirender agar aman dibuka di modal
+    let renderedEdukasiCache = FALLBACK_EDUKASI_LIST;
+
+    async function openEdukasiByIndex(index) {
+      if (appState.isLiveReady && appState.supabaseClient) {
+        try {
+          const { data } = await appState.supabaseClient
+            .from('konten_edukasi')
+            .select('*')
+            .eq('aktif', true)
+            .order('dibuat_pada', { ascending: false });
+          if (data && data.length > 0) renderedEdukasiCache = data;
+        } catch (e) {}
+      }
+      const item = renderedEdukasiCache[index] || FALLBACK_EDUKASI_LIST[0];
+      if (!item) return;
+
+      const modal = document.getElementById('modal-edukasi');
+      const body = document.getElementById('modal-edukasi-body');
+      body.innerHTML = `
+        <div class="flex items-start justify-between gap-3 mb-4">
+          <h3 class="font-display font-black text-xl text-slate-800">${escapeHtml(item.judul)}</h3>
+          <button type="button" onclick="closeEdukasiModal()" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 text-sm text-slate-700 font-semibold whitespace-pre-line leading-relaxed">
+          ${escapeHtml(item.url_konten)}
+        </div>
+        <div class="mt-5 text-right">
+          <button type="button" onclick="closeEdukasiModal()" class="px-5 py-2.5 rounded-xl bg-amber-500 text-white font-extrabold text-xs">
+            Tutup Cerita
+          </button>
+        </div>
+      `;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeEdukasiModal() {
+      const modal = document.getElementById('modal-edukasi');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function answerQuiz(idx) {
+      appState.quizAnswered = idx;
+      if (idx === QUIZ_QUESTIONS[appState.quizIndex].answer) {
+        appState.quizScore += 1;
+      }
+      renderCurrentPage();
+    }
+
+    function nextQuizQuestion() {
+      if (appState.quizIndex + 1 < QUIZ_QUESTIONS.length) {
+        appState.quizIndex += 1;
+        appState.quizAnswered = null;
+      } else {
+        appState.quizFinished = true;
+      }
+      renderCurrentPage();
+    }
+
+    function resetQuiz() {
+      appState.quizIndex = 0;
+      appState.quizScore = 0;
+      appState.quizAnswered = null;
+      appState.quizFinished = false;
+      renderCurrentPage();
+    }
+
+    // -------------------------------------------------------------------------
+    // HALAMAN 5: PORTAL GURU & TIM TPPK SDN JOGOSARI 1 (ANTI-BLANK SCREEN)
+    // -------------------------------------------------------------------------
+    async function renderPortalGuru() {
+      // 1. Jika belum login, tampilkan formulir login TPPK
+      if (!appState.guruUser) {
+        return `
+          <div class="max-w-md mx-auto bg-white rounded-3xl border border-sky-200 p-6 sm:p-8 shadow-lg">
+            <div class="text-center mb-6">
+              <div class="w-20 h-20 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center mx-auto mb-3 p-2">
+                <img id="login-school-logo" src="${appState.schoolLogoUrl}" alt="Logo SDN Jogosari 1"
+                  onerror="handleLogoFallback(this)"
+                  class="w-full h-full object-contain" />
+                <div id="login-school-logo-fallback" class="hidden items-center justify-center text-sky-600">
+                  <i data-lucide="shield-check" class="w-9 h-9"></i>
+                </div>
+              </div>
+              <h1 class="font-display font-black text-2xl text-slate-800">Portal Guru & Tim TPPK</h1>
+              <p class="text-xs text-slate-500 mt-1">SDN Jogosari 1 • Akses Terbatas & Rahasia</p>
+            </div>
+
+            ${!appState.isLiveReady ? `
+              <div class="mb-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-900 font-semibold">
+                <strong>Catatan Deployment:</strong> <code>DEFAULT_SUPABASE_ANON_KEY</code> pada file <code>index.html</code> masih kosong. Lengkapi kunci tersebut sebelum masuk ke Portal TPPK.
+              </div>
+            ` : ''}
+
+            <form onsubmit="handleGuruLogin(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Email Guru / Akun TPPK</label>
+                <input id="login-guru-email" type="email" required placeholder="tppk@sdnjogosari1.sch.id"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Kata Sandi</label>
+                <div class="relative">
+                  <input id="login-guru-pass" type="${appState.showLoginPass ? 'text' : 'password'}" required placeholder="••••••••"
+                    class="w-full px-3.5 py-2.5 pr-11 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500" />
+                  <button type="button" onclick="toggleShowLoginPass()" title="Lihat / Sembunyikan Kata Sandi"
+                    class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-600">
+                    <i data-lucide="${appState.showLoginPass ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              </div>
+              <button type="submit" ${appState.loginLoading ? 'disabled' : ''} class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white font-extrabold text-sm shadow-sm">
+                ${appState.loginLoading ? 'Memeriksa Akun...' : 'Masuk ke Dashboard TPPK'}
+              </button>
+            </form>
+          </div>
+        `;
+      }
+
+      // 2. Muat data dashboard dengan blok try-catch tangguh agar tidak pernah blank screen
+      appState.guruDashboardError = '';
+      if (appState.isLiveReady && appState.supabaseClient) {
+        try {
+          const [lapRes, eduRes] = await Promise.all([
+            appState.supabaseClient.from('laporan').select('*').order('waktu_lapor', { ascending: false }),
+            appState.supabaseClient.from('konten_edukasi').select('*').order('dibuat_pada', { ascending: false })
+          ]);
+
+          if (lapRes.error) {
+            appState.guruDashboardError = 'Gagal memuat daftar laporan: ' + lapRes.error.message;
+            appState.guruLaporanList = [];
+          } else {
+            appState.guruLaporanList = lapRes.data || [];
+          }
+
+          if (!eduRes.error && eduRes.data) {
+            appState.guruEdukasiList = eduRes.data;
+          } else {
+            appState.guruEdukasiList = [];
+          }
+        } catch (err) {
+          console.error('Error memuat dashboard TPPK:', err);
+          appState.guruDashboardError = err.message || 'Terjadi gangguan jaringan saat memuat data.';
+        }
+      }
+
+      const all = appState.guruLaporanList || [];
+      const total = all.length;
+      const countBaru = all.filter(x => x.status === 'baru').length;
+      const countProses = all.filter(x => x.status === 'diproses').length;
+      const countSelesai = all.filter(x => x.status === 'selesai').length;
+
+      const qSearch = (appState.filterSearch || '').trim().toLowerCase();
+      const filtered = all.filter(item => {
+        const matchStatus = appState.filterStatus === 'semua' || item.status === appState.filterStatus;
+        const matchKat = appState.filterKategori === 'semua' || item.kategori === appState.filterKategori;
+        const matchQuery = !qSearch ||
+          (item.kode_tiket && item.kode_tiket.toLowerCase().includes(qSearch)) ||
+          (item.kronologi && item.kronologi.toLowerCase().includes(qSearch)) ||
+          (item.nama_pelapor && item.nama_pelapor.toLowerCase().includes(qSearch)) ||
+          (item.kelas && item.kelas.toLowerCase().includes(qSearch));
+        return matchStatus && matchKat && matchQuery;
+      });
+
+      return `
+        <div class="space-y-6">
+          <!-- Bar Atas Dashboard TPPK -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-xs font-extrabold">Dashboard TPPK</span>
+                <span class="text-xs font-bold text-slate-500">${escapeHtml(appState.guruUser.jabatan)} • SDN Jogosari 1</span>
+              </div>
+              <h1 class="font-display font-black text-xl sm:text-2xl text-slate-800 mt-1">
+                Selamat Bertugas, ${escapeHtml(appState.guruUser.nama)}
+              </h1>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="renderCurrentPage()" class="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-extrabold flex items-center gap-1.5">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                <span>Segarkan Data</span>
+              </button>
+              <button type="button" onclick="exportLaporanCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center gap-1.5">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>Unduh Rekap CSV</span>
+              </button>
+              <button type="button" onclick="logoutGuru()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 text-xs font-extrabold flex items-center gap-1.5">
+                <i data-lucide="log-out" class="w-4 h-4"></i>
+                <span>Keluar</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Pemberitahuan Ringan Jika Profil Guru Belum Diisi di Tabel -->
+          ${appState.guruProfileNotice ? `
+            <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-900 font-semibold flex items-center gap-2">
+              <i data-lucide="info" class="w-4 h-4 shrink-0 text-amber-600"></i>
+              <span>${escapeHtml(appState.guruProfileNotice)}</span>
+            </div>
+          ` : ''}
+
+          <!-- Pemberitahuan Jika Terjadi Gangguan Query -->
+          ${appState.guruDashboardError ? `
+            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-300 text-xs text-rose-900 font-semibold flex items-center justify-between gap-3">
+              <span>⚠️ ${escapeHtml(appState.guruDashboardError)}</span>
+              <button type="button" onclick="renderCurrentPage()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-bold shrink-0">Coba Lagi</button>
+            </div>
+          ` : ''}
+
+          <!-- Kartu Statistik -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4">
+              <span class="text-xs font-bold text-slate-500">Total Laporan Masuk</span>
+              <div class="font-display font-black text-3xl text-slate-800 mt-1">${total}</div>
+            </div>
+            <div class="bg-amber-50 rounded-2xl border border-amber-200 p-4">
+              <span class="text-xs font-bold text-amber-800">Baru Diterima</span>
+              <div class="font-display font-black text-3xl text-amber-700 mt-1">${countBaru}</div>
+            </div>
+            <div class="bg-sky-50 rounded-2xl border border-sky-200 p-4">
+              <span class="text-xs font-bold text-sky-800">Sedang Ditangani TPPK</span>
+              <div class="font-display font-black text-3xl text-sky-700 mt-1">${countProses}</div>
+            </div>
+            <div class="bg-emerald-50 rounded-2xl border border-emerald-200 p-4">
+              <span class="text-xs font-bold text-emerald-800">Selesai & Aman</span>
+              <div class="font-display font-black text-3xl text-emerald-700 mt-1">${countSelesai}</div>
+            </div>
+          </div>
+
+          <!-- Tab Navigasi Dashboard -->
+          <div class="flex items-center gap-2 border-b border-slate-200 pb-2">
+            <button type="button" onclick="switchGuruTab('laporan')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold ${appState.guruTab === 'laporan' ? 'bg-sky-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-100'}">
+              📋 Daftar Laporan Siswa (${total})
+            </button>
+            <button type="button" onclick="switchGuruTab('edukasi')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold ${appState.guruTab === 'edukasi' ? 'bg-sky-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-100'}">
+              📚 Kelola Pojok Sahabat (${appState.guruEdukasiList.length})
+            </button>
+          </div>
+
+          ${appState.guruTab === 'laporan' ? `
+            <!-- Filter & Pencarian Laporan -->
+            <div class="flex flex-wrap items-center gap-2.5 bg-white p-3.5 rounded-2xl border border-slate-200">
+              <input type="text" value="${escapeHtml(appState.filterSearch)}" oninput="appState.filterSearch = this.value; renderCurrentPage();"
+                placeholder="Cari kode tiket, kelas, atau isi cerita..."
+                class="flex-1 min-w-[200px] px-3.5 py-1.5 rounded-xl border border-slate-300 text-xs font-medium focus:outline-none focus:border-sky-500" />
+
+              <select onchange="appState.filterStatus = this.value; renderCurrentPage();" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="semua" ${appState.filterStatus === 'semua' ? 'selected' : ''}>Semua Status</option>
+                <option value="baru" ${appState.filterStatus === 'baru' ? 'selected' : ''}>Baru Diterima</option>
+                <option value="diproses" ${appState.filterStatus === 'diproses' ? 'selected' : ''}>Sedang Ditangani TPPK</option>
+                <option value="selesai" ${appState.filterStatus === 'selesai' ? 'selected' : ''}>Selesai & Aman</option>
+              </select>
+
+              <select onchange="appState.filterKategori = this.value; renderCurrentPage();" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                <option value="semua" ${appState.filterKategori === 'semua' ? 'selected' : ''}>Semua Jenis Kejadian</option>
+                ${Object.entries(KATEGORI_MAP).map(([k, v]) => `
+                  <option value="${k}" ${appState.filterKategori === k ? 'selected' : ''}>${v.label}</option>
+                `).join('')}
+              </select>
+            </div>
+
+            <!-- Daftar Laporan -->
+            <div class="space-y-3">
+              ${filtered.length === 0 ? `
+                <div class="bg-white rounded-3xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+                  Belum ada laporan masuk yang sesuai dengan filter saat ini.
+                </div>
+              ` : filtered.map(lap => {
+                const kat = KATEGORI_MAP[lap.kategori] || KATEGORI_MAP.lainnya;
+                const st = STATUS_MAP[lap.status] || STATUS_MAP.baru;
+                const per = PERASAAN_MAP[lap.perasaan] || { emoji: '💭', label: '-' };
+                return `
+                  <div class="bg-white rounded-2xl border border-slate-200 hover:border-sky-300 p-4 sm:p-5 shadow-sm transition flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="space-y-1.5 flex-1">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-display font-black text-sm text-slate-900 bg-slate-100 px-2.5 py-0.5 rounded-lg">${escapeHtml(lap.kode_tiket)}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${st.badge}">${st.label}</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${kat.color}">${kat.emoji} ${kat.label}</span>
+                        <span class="text-xs text-slate-400">• ${formatTanggal(lap.waktu_lapor)}</span>
+                      </div>
+                      <p class="text-sm text-slate-700 font-medium line-clamp-2">${escapeHtml(lap.kronologi)}</p>
+                      <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 font-semibold">
+                        <span>Pelapor: <strong>${escapeHtml(lap.nama_pelapor || 'Anonim (Rahasia)')}</strong> (${escapeHtml(lap.kelas || '-')})</span>
+                        <span>• Perasaan: ${per.emoji} ${per.label}</span>
+                        ${lap.url_media ? '<span class="text-sky-600 font-extrabold">📎 Ada Lampiran Bukti</span>' : ''}
+                      </div>
+                    </div>
+
+                    <button type="button" onclick="openDetailLaporanModal('${lap.id}')" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold shrink-0 flex items-center justify-center gap-1.5">
+                      <i data-lucide="folder-open" class="w-4 h-4"></i>
+                      <span>Tangani & Mediasi</span>
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : renderTabKelolaEdukasi()}
+        </div>
+      `;
+    }
+
+    function renderTabKelolaEdukasi() {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Form Tambah Konten Edukasi -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm h-fit">
+            <h3 class="font-display font-black text-base text-slate-800 mb-3">+ Tambah Materi Pojok Sahabat</h3>
+            <form onsubmit="handleAddEdukasi(event)" class="space-y-3">
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Judul Materi</label>
+                <input id="edu-judul" type="text" required placeholder="Contoh: Ayo Jadi Teman Baik!" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Kategori</label>
+                <select id="edu-kategori" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                  <option value="poster">Poster Pelita</option>
+                  <option value="cerita">Cerita Sahabat</option>
+                  <option value="video">Tips Jempol Baik</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Ringkasan Singkat</label>
+                <input id="edu-ringkasan" type="text" required placeholder="Deskripsi 1-2 kalimat..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs" />
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Isi Bacaan / Pesan Edukasi</label>
+                <textarea id="edu-isi" rows="4" required placeholder="Tulis cerita atau pesan ramah anak..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"></textarea>
+              </div>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs">
+                Terbitkan ke Siswa
+              </button>
+            </form>
+          </div>
+
+          <!-- Daftar Materi -->
+          <div class="lg:col-span-2 space-y-3">
+            ${appState.guruEdukasiList.length === 0 ? `
+              <div class="bg-white rounded-2xl border border-slate-200 p-6 text-center text-xs text-slate-500">
+                Belum ada materi di tabel <code>konten_edukasi</code>. Saat ini siswa melihat 3 materi bawaan SDN Jogosari 1. Tambahkan materi di sebelah kiri untuk mulai mengelola konten khusus sekolah.
+              </div>
+            ` : appState.guruEdukasiList.map(item => `
+              <div class="bg-white rounded-2xl border border-slate-200 p-4 flex items-center justify-between gap-4">
+                <div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${item.aktif ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
+                      ${item.aktif ? 'Aktif Tampil' : 'Disembunyikan'}
+                    </span>
+                    <span class="text-xs font-bold text-slate-400 uppercase">${escapeHtml(item.kategori)}</span>
+                  </div>
+                  <h4 class="font-display font-black text-base text-slate-800 mt-1">${escapeHtml(item.judul)}</h4>
+                  <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(item.ringkasan || '')}</p>
+                </div>
+                <button type="button" onclick="toggleEdukasiItem('${item.id}', ${!item.aktif})" class="px-3.5 py-2 rounded-xl border text-xs font-extrabold shrink-0 ${item.aktif ? 'border-slate-300 text-slate-700 hover:bg-slate-100' : 'border-emerald-300 bg-emerald-50 text-emerald-700'}">
+                  ${item.aktif ? 'Nonaktifkan' : 'Aktifkan'}
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleShowLoginPass() {
+      appState.showLoginPass = !appState.showLoginPass;
+      renderCurrentPage();
+    }
+
+    async function handleGuruLogin(event) {
+      event.preventDefault();
+      if (!ensureLiveConfigured()) return;
+
+      const email = document.getElementById('login-guru-email').value.trim();
+      const password = document.getElementById('login-guru-pass').value;
+
+      appState.loginLoading = true;
+      renderCurrentPage();
+
+      try {
+        const { data, error } = await appState.supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        if (!data || !data.user) throw new Error('Data pengguna tidak ditemukan.');
+
+        await resolveGuruProfile(data.user);
+        showToast('Berhasil masuk ke Portal Guru & TPPK!', 'success');
+      } catch (err) {
+        console.error('Login TPPK gagal:', err);
+        showToast('Login gagal: ' + (err.message || 'Periksa email dan kata sandi'), 'error');
+      } finally {
+        appState.loginLoading = false;
+        renderCurrentPage();
+      }
+    }
+
+    async function logoutGuru() {
+      try {
+        if (appState.isLiveReady && appState.supabaseClient) {
+          await appState.supabaseClient.auth.signOut();
+        }
+      } catch (e) {}
+      appState.guruUser = null;
+      appState.guruProfileNotice = '';
+      appState.guruLaporanList = [];
+      showToast('Anda telah keluar dari Portal TPPK.', 'info');
+      renderCurrentPage();
+    }
+
+    function switchGuruTab(tab) {
+      appState.guruTab = tab;
+      renderCurrentPage();
+    }
+
+    async function handleAddEdukasi(event) {
+      event.preventDefault();
+      if (!ensureLiveConfigured()) return;
+
+      const judul = document.getElementById('edu-judul').value.trim();
+      const kategori = document.getElementById('edu-kategori').value;
+      const ringkasan = document.getElementById('edu-ringkasan').value.trim();
+      const isi = document.getElementById('edu-isi').value.trim();
+
+      try {
+        const { error } = await appState.supabaseClient
+          .from('konten_edukasi')
+          .insert([{ judul, kategori, ringkasan, url_konten: isi, aktif: true }]);
+        if (error) throw error;
+
+        showToast('Materi baru berhasil diterbitkan ke Pojok Sahabat!', 'success');
+        renderCurrentPage();
+      } catch (err) {
+        showToast('Gagal menambah materi: ' + err.message, 'error');
+      }
+    }
+
+    async function toggleEdukasiItem(id, nextState) {
+      if (!ensureLiveConfigured()) return;
+      try {
+        const { error } = await appState.supabaseClient
+          .from('konten_edukasi')
+          .update({ aktif: nextState })
+          .eq('id', id);
+        if (error) throw error;
+
+        showToast('Status materi diperbarui.', 'info');
+        renderCurrentPage();
+      } catch (err) {
+        showToast('Gagal memperbarui status: ' + err.message, 'error');
+      }
+    }
+
+    // Modal Detail Laporan & Catatan Mediasi Guru TPPK
+    async function openDetailLaporanModal(idLaporan) {
+      const lap = appState.guruLaporanList.find(x => x.id === idLaporan);
+      if (!lap) return;
+
+      const kat = KATEGORI_MAP[lap.kategori] || KATEGORI_MAP.lainnya;
+      const per = PERASAAN_MAP[lap.perasaan] || { emoji: '💭', label: '-' };
+
+      // Ambil riwayat tindak lanjut dengan blok try-catch
+      let riwayatTindakan = [];
+      try {
+        const { data, error } = await appState.supabaseClient
+          .from('tindak_lanjut')
+          .select('*, profil_guru(nama_lengkap, jabatan)')
+          .eq('id_laporan', idLaporan)
+          .order('waktu_tindakan', { ascending: false });
+        if (!error && data) riwayatTindakan = data;
+      } catch (err) {
+        console.warn('Gagal memuat riwayat tindak lanjut:', err);
+      }
+
+      // Buat Signed URL untuk file di bucket privat 'bukti-laporan'
+      let signedMediaUrl = null;
+      if (lap.url_media && appState.supabaseClient) {
+        try {
+          const { data: signedData, error: signedErr } = await appState.supabaseClient
+            .storage
+            .from('bukti-laporan')
+            .createSignedUrl(lap.url_media, 3600);
+          if (!signedErr && signedData && signedData.signedUrl) {
+            signedMediaUrl = signedData.signedUrl;
+          }
+        } catch (err) {
+          console.warn('Gagal membuat Signed URL bukti:', err);
+        }
+      }
+
+      const isAudioFile = lap.url_media && (lap.url_media.endsWith('.webm') || lap.url_media.endsWith('.ogg') || lap.url_media.endsWith('.mp3') || lap.url_media.endsWith('.wav'));
+
+      const body = document.getElementById('modal-detail-body');
+      body.innerHTML = `
+        <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-200">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-display font-black text-xl text-slate-900">${escapeHtml(lap.kode_tiket)}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${kat.color}">${kat.emoji} ${kat.label}</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">
+              Dilaporkan pada ${formatTanggal(lap.waktu_lapor)} • Oleh: <strong>${escapeHtml(lap.nama_pelapor || 'Anonim')}</strong> (${escapeHtml(lap.kelas || '-')}) • Perasaan: ${per.emoji} ${per.label}
+            </p>
+          </div>
+          <button type="button" onclick="closeDetailLaporanModal()" class="p-2 rounded-xl hover:bg-slate-100 text-slate-500">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- Isi Kronologi Siswa -->
+        <div class="my-4 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+          <div class="text-xs font-extrabold text-slate-500 uppercase mb-1">Kronologi Kejadian:</div>
+          <p class="text-sm text-slate-800 font-medium leading-relaxed whitespace-pre-line">${escapeHtml(lap.kronologi)}</p>
+
+          ${lap.url_media ? `
+            <div class="mt-3 pt-3 border-t border-slate-200">
+              <div class="text-xs font-extrabold text-sky-700 mb-1.5">📎 Lampiran Bukti dari Pelapor:</div>
+              ${signedMediaUrl
+                ? (isAudioFile
+                    ? `<audio controls src="${signedMediaUrl}" class="w-full h-10"></audio>`
+                    : `<img src="${signedMediaUrl}" alt="Bukti Laporan" class="max-h-64 rounded-xl border border-slate-300" onerror="this.outerHTML='<span class=text-xs text-slate-500>Lampiran tersimpan di arsip sistem.</span>'" />`)
+                : `<span class="text-xs text-slate-500">Lampiran tersimpan di bucket privat (${escapeHtml(lap.url_media)}).</span>`
+              }
+            </div>
+          ` : ''}
+        </div>
+
+        <!-- Form Pembaruan Status & Balasan untuk Siswa -->
+        <form onsubmit="handleUpdateStatusDanPesan(event, '${lap.id}')" class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-3 mb-5">
+          <h4 class="font-display font-black text-sm text-amber-900">1. Perbarui Status & Kirim Pesan Penguatan ke Siswa</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">Status Penanganan</label>
+              <select id="detail-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-extrabold bg-white">
+                <option value="baru" ${lap.status === 'baru' ? 'selected' : ''}>Baru Diterima</option>
+                <option value="diproses" ${lap.status === 'diproses' ? 'selected' : ''}>Sedang Ditangani TPPK</option>
+                <option value="selesai" ${lap.status === 'selesai' ? 'selected' : ''}>Selesai & Aman</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-extrabold text-slate-700 mb-1">Pesan untuk Siswa (Tampil saat Cek Tiket)</label>
+              <input id="detail-pesan-siswa" type="text" value="${escapeHtml(lap.pesan_untuk_siswa || '')}"
+                placeholder="Tulis pesan ramah & menenangkan untuk siswa..."
+                class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-white" />
+            </div>
+          </div>
+          <div class="text-right">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs">
+              Simpan Status & Balasan Siswa
+            </button>
+          </div>
+        </form>
+
+        <!-- Form Catatan Rahasia Tindak Lanjut / Mediasi -->
+        <div class="space-y-4">
+          <h4 class="font-display font-black text-sm text-slate-800">2. Catatan Rahasia Tindak Lanjut & Mediasi (Khusus Tim TPPK)</h4>
+          ${appState.guruUser && appState.guruUser.hasDbProfile ? `
+            <form onsubmit="handleAddTindakLanjut(event, '${lap.id}')" class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-extrabold text-slate-700 mb-1">Jenis Tindakan</label>
+                  <select id="tl-jenis" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                    <option value="Konseling Korban">Konseling Korban</option>
+                    <option value="Mediasi Teman">Mediasi Teman</option>
+                    <option value="Pemanggilan Orang Tua">Pemanggilan Orang Tua</option>
+                    <option value="Pembinaan Kelas">Pembinaan Kelas</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-extrabold text-slate-700 mb-1">Hasil / Kesepakatan</label>
+                  <input id="tl-hasil" type="text" placeholder="Contoh: Saling memaafkan & pemantauan 1 pekan" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-extrabold text-slate-700 mb-1">Catatan Proses Mediasi</label>
+                <textarea id="tl-catatan" rows="2" required placeholder="Catat langkah pendampingan yang telah dilakukan Tim TPPK..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></textarea>
+              </div>
+              <div class="text-right">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs">
+                  + Simpan Catatan Mediasi
+                </button>
+              </div>
+            </form>
+          ` : `
+            <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-semibold">
+              Untuk menambahkan log ke tabel <code>tindak_lanjut</code>, pastikan User UID akun ini sudah didaftarkan pada tabel <code>profil_guru</code> di Supabase.
+            </div>
+          `}
+
+          <!-- Riwayat Catatan Mediasi -->
+          <div class="space-y-2">
+            ${riwayatTindakan.length === 0 ? `
+              <p class="text-xs text-slate-400 italic">Belum ada catatan tindak lanjut yang dicatat untuk laporan ini.</p>
+            ` : riwayatTindakan.map(t => {
+              const namaGuru = t.profil_guru ? `${t.profil_guru.nama_lengkap} (${t.profil_guru.jabatan})` : 'Anggota TPPK';
+              return `
+                <div class="p-3.5 rounded-xl bg-white border border-slate-200 text-xs space-y-1">
+                  <div class="flex items-center justify-between font-extrabold text-slate-800">
+                    <span class="text-sky-700">${escapeHtml(t.jenis_tindakan)}</span>
+                    <span class="text-[11px] text-slate-400">${formatTanggal(t.waktu_tindakan)}</span>
+                  </div>
+                  <p class="text-slate-600">${escapeHtml(t.catatan_mediasi)}</p>
+                  ${t.hasil ? `<p class="text-emerald-700 font-bold">Hasil: ${escapeHtml(t.hasil)}</p>` : ''}
+                  <p class="text-[11px] text-slate-400">Oleh: ${escapeHtml(namaGuru)}</p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+
+      const modal = document.getElementById('modal-detail-laporan');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeDetailLaporanModal() {
+      const modal = document.getElementById('modal-detail-laporan');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function handleUpdateStatusDanPesan(event, idLaporan) {
+      event.preventDefault();
+      if (!ensureLiveConfigured()) return;
+
+      const statusBaru = document.getElementById('detail-status').value;
+      const pesanSiswa = document.getElementById('detail-pesan-siswa').value.trim();
+
+      try {
+        const { error } = await appState.supabaseClient
+          .from('laporan')
+          .update({ status: statusBaru, pesan_untuk_siswa: pesanSiswa || null })
+          .eq('id', idLaporan);
+
+        if (error) throw error;
+        showToast('Status laporan & pesan untuk siswa berhasil disimpan!', 'success');
+        await renderCurrentPage();
+        await openDetailLaporanModal(idLaporan);
+      } catch (err) {
+        showToast('Gagal memperbarui laporan: ' + err.message, 'error');
+      }
+    }
+
+    async function handleAddTindakLanjut(event, idLaporan) {
+      event.preventDefault();
+      if (!ensureLiveConfigured()) return;
+
+      const jenis = document.getElementById('tl-jenis').value;
+      const hasil = document.getElementById('tl-hasil').value.trim();
+      const catatan = document.getElementById('tl-catatan').value.trim();
+
+      try {
+        const { error } = await appState.supabaseClient
+          .from('tindak_lanjut')
+          .insert([{
+            id_laporan: idLaporan,
+            id_guru: appState.guruUser.id,
+            jenis_tindakan: jenis,
+            catatan_mediasi: catatan,
+            hasil: hasil || null
+          }]);
+
+        if (error) throw error;
+        showToast('Catatan mediasi rahasia berhasil ditambahkan.', 'success');
+        await openDetailLaporanModal(idLaporan);
+      } catch (err) {
+        showToast('Gagal menyimpan catatan mediasi: ' + err.message, 'error');
+      }
+    }
+
+    // Ekspor Rekap Laporan ke CSV untuk Arsip Sekolah
+    function exportLaporanCSV() {
+      const rows = appState.guruLaporanList || [];
+      if (!rows.length) {
+        showToast('Belum ada data laporan untuk diunduh.', 'warning');
+        return;
+      }
+
+      const headers = ['Kode Tiket', 'Waktu Lapor', 'Pelapor Sebagai', 'Nama Pelapor', 'Kelas', 'Kategori', 'Perasaan', 'Status', 'Kronologi', 'Pesan Untuk Siswa'];
+      const csvLines = [headers.join(',')];
+
+      rows.forEach(r => {
+        const line = [
+          r.kode_tiket,
+          `"${formatTanggal(r.waktu_lapor)}"`,
+          r.pelapor_sebagai,
+          `"${(r.nama_pelapor || 'Anonim').replace(/"/g, '""')}"`,
+          `"${r.kelas || '-'}"`,
+          r.kategori,
+          r.perasaan || '-',
+          r.status,
+          `"${(r.kronologi || '').replace(/\n/g, ' ').replace(/"/g, '""')}"`,
+          `"${(r.pesan_untuk_siswa || '-').replace(/\n/g, ' ').replace(/"/g, '""')}"`
+        ];
+        csvLines.push(line.join(','));
+      });
+
+      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Rekap_PELITA_TPPK_SDN_Jogosari_1_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File rekap CSV berhasil diunduh!', 'success');
+    }
+
+    // =========================================================================
+    // 6. STARTUP APLIKASI
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      purgeLegacySimulationStorage();
+      await initSupabaseClient();
+      updateActiveNavStyles();
+      await renderCurrentPage();
+    });
+  </script>
+</body>
+</html>
