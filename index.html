@@ -248,7 +248,7 @@
     const DEFAULT_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9oanloZmZ4aWp4eXFoaW1odWxpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1Njk4MjYsImV4cCI6MjExMjE0NTgyNn0.gG6ufUJLDxZ_ggxu3_Ff_Vc7o_POysnbQ11lCQezIPo";
     const DEFAULT_LOGO = "./logo-sekolah.png";
 
-    // Nomor WhatsApp resmi Tim TPPK SDN Jogosari I Pandaan (format 628...)
+    // Nomor WhatsApp resmi TPPK SDN Jogosari I Pandaan (format 628...)
     const WHATSAPP_TPPK = "6285748300793";
 
     // Daftar 21 pilihan kelas wajib SDN Jogosari I Pandaan
@@ -334,7 +334,7 @@
           'Menulis nama teman lain'
         ],
         answer: 1,
-        explanation: 'Benar! Kamu bisa melapor secara rahasia (anonim) dan memantau balasan Tim TPPK menggunakan Kode Tiketmu.'
+        explanation: 'Benar! Kamu bisa melapor secara rahasia (anonim) dan memantau balasan Guru dan TPPK menggunakan Kode Tiketmu.'
       }
     ];
 
@@ -722,7 +722,7 @@
     // HALAMAN 1: BERANDA RAMAH ANAK
     // -------------------------------------------------------------------------
     function renderBeranda() {
-      const waMessage = encodeURIComponent('Halo Bapak/Ibu Guru Tim TPPK SDN Jogosari I Pandaan, saya ingin berkonsultasi melalui layanan PELITA JOGOSARI SATU.');
+      const waMessage = encodeURIComponent('Halo Bapak/Ibu TPPK SDN Jogosari I Pandaan, saya ingin berkonsultasi melalui layanan PELITA JOGOSARI SATU.');
       const waUrl = `https://wa.me/${WHATSAPP_TPPK}?text=${waMessage}`;
 
       return `
@@ -741,7 +741,7 @@
                 Berani Bercerita, Saling Menjaga, Sekolah Ceria.
               </h1>
               <p class="text-amber-50 text-sm sm:text-base font-semibold leading-relaxed max-w-2xl mb-6">
-                Halo Sahabat <strong>PELITA JOGOSARI SATU</strong>! Kalau kamu atau temanmu mengalami ejekan, didorong, atau hal yang membuat sedih dan takut di sekolah, ceritakan di sini ya. Bapak & Ibu Guru Tim TPPK siap melindungi dengan penuh kasih sayang.
+                Halo Sahabat <strong>PELITA JOGOSARI SATU</strong>! Kalau kamu atau temanmu mengalami ejekan, didorong, atau hal yang membuat sedih dan takut di sekolah, ceritakan di sini ya. Bapak & Ibu Guru dan TPPK siap melindungi dengan penuh kasih sayang.
               </p>
               <div class="flex flex-wrap items-center justify-center md:justify-start gap-3">
                 <button onclick="navigateTo('lapor')" class="px-6 py-3.5 rounded-2xl bg-white text-amber-700 hover:bg-amber-50 font-display font-black text-base shadow-lg shadow-amber-700/20 flex items-center gap-2 card-bounce">
@@ -832,7 +832,7 @@
                 <div class="w-14 h-14 rounded-2xl bg-sky-100 text-3xl flex items-center justify-center mb-4">🎫</div>
                 <h3 class="font-display font-black text-lg text-slate-800 mb-1">Cek Kabar Laporanku</h3>
                 <p class="text-xs sm:text-sm text-slate-600 font-medium leading-relaxed">
-                  Masukkan Kode Tiketmu untuk melihat apakah Tim TPPK sudah membaca dan membalas ceritamu.
+                  Masukkan Kode Tiketmu untuk melihat apakah Guru dan TPPK sudah membaca dan membalas ceritamu.
                 </p>
               </div>
               <div class="mt-4 inline-flex items-center gap-1 text-xs font-extrabold text-sky-700">
@@ -862,7 +862,7 @@
                 <div class="w-14 h-14 rounded-2xl bg-white/20 text-3xl flex items-center justify-center mb-4">📞</div>
                 <h3 class="font-display font-black text-lg mb-1">Layanan WA TPPK</h3>
                 <p class="text-xs sm:text-sm text-emerald-50 font-medium leading-relaxed">
-                  Butuh bicara langsung segera? Hubungi layanan pesan resmi Tim TPPK SDN Jogosari I Pandaan.
+                  Butuh bicara langsung segera? Hubungi layanan pesan resmi TPPK SDN Jogosari I Pandaan.
                 </p>
               </div>
               <div class="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold bg-white/20 w-fit px-3 py-1.5 rounded-xl">
@@ -878,9 +878,9 @@
           <div class="flex items-start gap-4">
             <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 text-2xl">🛡️</div>
             <div>
-              <h3 class="font-display font-black text-base sm:text-lg text-slate-800">3 Janji Perlindungan Tim TPPK SDN Jogosari I Pandaan</h3>
+              <h3 class="font-display font-black text-base sm:text-lg text-slate-800">3 Janji Perlindungan Guru dan TPPK SDN Jogosari I Pandaan</h3>
               <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                <strong>1. Identitas Dirahasiakan:</strong> Hanya Tim Guru TPPK terverifikasi yang dapat membaca laporan.
+                <strong>1. Identitas Dirahasiakan:</strong> Hanya Guru dan TPPK terverifikasi yang dapat membaca laporan.
                 <strong>2. Didengarkan Tanpa Dihakimi:</strong> Kami percaya dan mendampingi setiap siswa.
                 <strong>3. Penyelesaian Mendidik:</strong> Mengutamakan pemulihan rasa aman dan kerukunan bersama.
               </p>
@@ -910,7 +910,7 @@
               Terima Kasih Sudah Berani Bercerita!
             </h2>
             <p class="text-sm text-slate-600 font-medium leading-relaxed mb-6">
-              Kamu sangat hebat karena sudah menjaga kebaikan di SDN Jogosari I Pandaan. Bapak/Ibu Guru Tim TPPK akan segera membaca dan membantumu dengan aman.
+              Kamu sangat hebat karena sudah menjaga kebaikan di SDN Jogosari I Pandaan. Bapak/Ibu Guru dan TPPK akan segera membaca dan membantumu dengan aman.
             </p>
 
             <div class="bg-amber-50 border-2 border-dashed border-amber-400 rounded-2xl p-5 mb-6">
@@ -922,7 +922,7 @@
                 </button>
               </div>
               <p class="text-xs text-amber-800 font-semibold">
-                Catat atau foto kode di atas ya! Gunakan kode ini di menu <strong>Cek Tiket</strong> untuk melihat balasan dari Tim TPPK.
+                Catat atau foto kode di atas ya! Gunakan kode ini di menu <strong>Cek Tiket</strong> untuk melihat balasan dari Guru dan TPPK.
               </p>
             </div>
 
@@ -947,7 +947,7 @@
               <span>Ruang Cerita Aman SDN Jogosari I Pandaan</span>
             </span>
             <h1 class="font-display font-black text-2xl sm:text-3xl text-slate-800">Cerita Yuk! Apa yang Terjadi?</h1>
-            <p class="text-xs sm:text-sm text-slate-600 mt-1">Tidak perlu takut atau malu. Ceritamu dijaga kerahasiaannya oleh Tim Guru TPPK.</p>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">Tidak perlu takut atau malu. Ceritamu dijaga kerahasiaannya oleh Guru dan TPPK.</p>
           </div>
 
           <form onsubmit="handleLaporSubmit(event)" class="space-y-6">
@@ -1013,7 +1013,7 @@
                   4. Ceritakan kejadiannya ya
                 </label>
                 <p class="text-xs text-slate-500 mb-2.5">
-                  Bantu Tim TPPK tahu: <strong>Kapan</strong> kejadiannya, <strong>di mana</strong> (kelas/kantin/halaman), dan <strong>apa</strong> yang terjadi?
+                  Bantu Guru dan TPPK tahu: <strong>Kapan</strong> kejadiannya, <strong>di mana</strong> (kelas/kantin/halaman), dan <strong>apa</strong> yang terjadi?
                 </p>
                 <textarea id="input-kronologi" rows="4" oninput="appState.laporForm.kronologi = this.value"
                   placeholder="Contoh: Tadi waktu jam istirahat di dekat perpustakaan, aku didorong dan diejek..."
@@ -1088,7 +1088,7 @@
                   5. Pilih Kelasmu <span class="text-rose-600">* (Wajib)</span>
                 </label>
                 <p class="text-xs text-slate-500 mb-2.5">
-                  Pilihan kelas wajib diisi agar Bapak/Ibu Guru Tim TPPK lebih cepat membantu penanganan di sekolah.
+                  Pilihan kelas wajib diisi agar Bapak/Ibu Guru dan TPPK lebih cepat membantu penanganan di sekolah.
                 </p>
                 <select id="input-kelas" required onchange="appState.laporForm.kelas = this.value"
                   class="w-full px-3.5 py-3 rounded-2xl border-2 border-slate-200 focus:border-amber-400 focus:outline-none text-sm font-extrabold text-slate-800 bg-white">
@@ -1108,7 +1108,7 @@
                   <span class="text-2xl">🕵️</span>
                   <div>
                     <div class="font-display font-black text-base text-slate-800">Kirim Secara Rahasia (Anonim)</div>
-                    <p class="text-xs text-slate-500">Jika aktif, namamu tidak dicatat; hanya informasi kelas pilihanmu yang diteruskan ke Tim TPPK.</p>
+                    <p class="text-xs text-slate-500">Jika aktif, namamu tidak dicatat; hanya informasi kelas pilihanmu yang diteruskan ke Guru dan TPPK.</p>
                   </div>
                 </div>
                 <button type="button" onclick="toggleAnonim()"
@@ -1126,7 +1126,7 @@
                 </div>
               ` : `
                 <div class="px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
-                  ✅ Mode Rahasia Aktif: Namamu dirahasiakan sepenuhnya, hanya pilihan kelasmu yang tercatat untuk memudahkan pendampingan Tim TPPK.
+                  ✅ Mode Rahasia Aktif: Namamu dirahasiakan sepenuhnya, hanya pilihan kelasmu yang tercatat untuk memudahkan pendampingan dari Guru dan TPPK.
                 </div>
               `}
             </div>
@@ -1135,7 +1135,7 @@
             <button type="submit" ${f.submitting ? 'disabled' : ''}
               class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 disabled:opacity-60 text-white font-display font-black text-base sm:text-lg shadow-lg shadow-amber-200 flex items-center justify-center gap-2 card-bounce">
               <i data-lucide="send" class="w-5 h-5"></i>
-              <span>${f.submitting ? 'Sedang Mengirim Ceritamu...' : 'Kirim Ceritaku ke Tim TPPK'}</span>
+              <span>${f.submitting ? 'Sedang Mengirim Ceritamu...' : 'Kirim Ceritaku ke Guru dan TPPK'}</span>
             </button>
           </form>
         </div>
@@ -1245,7 +1245,7 @@
           kategori: f.kategori,
           status: 'baru'
         };
-        showToast('Ceritamu berhasil terkirim dengan aman ke Tim TPPK!', 'success');
+        showToast('Ceritamu berhasil terkirim dengan aman ke Guru dan TPPK!', 'success');
       } catch (err) {
         console.error('Gagal mengirim laporan:', err);
         showToast('Kendala mengirim laporan: ' + (err.message || 'Periksa koneksi internet'), 'error');
@@ -1598,7 +1598,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // HALAMAN 5: PORTAL GURU & TIM TPPK SDN JOGOSARI I PANDAAN
+    // HALAMAN 5: PORTAL GURU & TPPK SDN JOGOSARI I PANDAAN
     // -------------------------------------------------------------------------
     async function renderPortalGuru() {
       if (!appState.guruUser) {
@@ -1613,7 +1613,7 @@
                   <i data-lucide="shield-check" class="w-9 h-9"></i>
                 </div>
               </div>
-              <h1 class="font-display font-black text-2xl text-slate-800">Portal Guru & Tim TPPK</h1>
+              <h1 class="font-display font-black text-2xl text-slate-800">Portal Guru & TPPK</h1>
               <p class="text-xs text-slate-500 mt-1">SDN Jogosari I Pandaan • Akses Terbatas & Rahasia</p>
             </div>
 
@@ -2075,7 +2075,7 @@
 
         <!-- Form Catatan Rahasia Tindak Lanjut / Mediasi -->
         <div class="space-y-4">
-          <h4 class="font-display font-black text-sm text-slate-800">2. Catatan Rahasia Tindak Lanjut & Mediasi (Khusus Tim TPPK)</h4>
+          <h4 class="font-display font-black text-sm text-slate-800">2. Catatan Rahasia Tindak Lanjut & Mediasi (Khusus TPPK)</h4>
           ${appState.guruUser && appState.guruUser.hasDbProfile ? `
             <form onsubmit="handleAddTindakLanjut(event, '${lap.id}')" class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-3">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2095,7 +2095,7 @@
               </div>
               <div>
                 <label class="block text-xs font-extrabold text-slate-700 mb-1">Catatan Proses Mediasi</label>
-                <textarea id="tl-catatan" rows="2" required placeholder="Catat langkah pendampingan yang telah dilakukan Tim TPPK..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></textarea>
+                <textarea id="tl-catatan" rows="2" required placeholder="Catat langkah pendampingan yang telah dilakukan Guru dan TPPK..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"></textarea>
               </div>
               <div class="text-right">
                 <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs">
