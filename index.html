@@ -152,7 +152,7 @@
         </button>
       </nav>
 
-      <!-- Lencana Status Non-Interaktif & Tombol Portal TPPK -->
+      <!-- Lencana Status Non-Interaktif & Tombol Portal Guru -->
       <div class="flex items-center gap-2">
         <div id="connection-badge" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-extrabold border select-none bg-amber-50 text-amber-800 border-amber-300">
           <span id="status-dot" class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
@@ -161,7 +161,7 @@
 
         <button onclick="navigateTo('guru')" data-nav="guru" class="nav-btn-guru flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-sky-600 hover:bg-sky-700 text-white shadow-sm shadow-sky-200 transition-all">
           <i data-lucide="shield-check" class="w-4 h-4"></i>
-          <span>Portal TPPK</span>
+          <span>Portal Guru</span>
         </button>
       </div>
     </div>
@@ -727,7 +727,7 @@
 
       return `
         <!-- Hero Banner Hangat -->
-        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-400 p-6 sm:p-10 text-white shadow-xl shadow-amber-200/70 mb-8">
+        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-amber-400 via-amber-500 to-orange-400 p-6 sm:p-10 text-white shadow-xl shadow-amber-200/70 mb-7">
           <div class="absolute -right-10 -top-10 w-52 h-52 rounded-full bg-white/15 blur-xl pointer-events-none"></div>
           <div class="absolute -left-10 -bottom-12 w-44 h-44 rounded-full bg-yellow-200/20 blur-lg pointer-events-none"></div>
 
@@ -771,6 +771,34 @@
               <span class="mt-3 px-3.5 py-1 rounded-full bg-white/95 text-amber-800 text-xs font-black shadow-sm text-center">
                 SDN Jogosari I Pandaan
               </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Kotak Pesan Penguat Mencolok (Highlight Dorongan Bercerita) -->
+        <section class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-sky-50 via-white to-amber-50 border-2 border-amber-400 p-6 sm:p-8 shadow-lg shadow-amber-200/60 mb-9">
+          <div class="absolute -right-6 -bottom-6 text-8xl opacity-10 pointer-events-none select-none">💛</div>
+          <div class="relative z-10 flex flex-col lg:flex-row items-center justify-between gap-6">
+            <div class="flex-1 text-center lg:text-left space-y-3">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400 text-amber-950 text-xs font-black uppercase tracking-wide shadow-sm">
+                <span>💛</span>
+                <span>Pesan Hati untuk Sahabat Pelita</span>
+              </div>
+
+              <blockquote class="font-display font-black text-xl sm:text-2xl lg:text-[1.6rem] text-slate-800 leading-snug">
+                “<span class="bg-amber-200/95 text-amber-950 px-2 py-0.5 rounded-xl">Kamu tidak sendirian</span>, kamu tidak harus selalu terlihat kuat, dan <span class="bg-sky-200/95 text-sky-950 px-2 py-0.5 rounded-xl">meminta bantuan bukan tanda kamu lemah</span>—justru itu tanda kamu sangat berani menjaga dirimu sendiri.”
+              </blockquote>
+
+              <p class="text-xs sm:text-sm text-slate-600 font-semibold leading-relaxed max-w-3xl">
+                Apa pun yang membuat hatimu sedih, takut, atau tidak nyaman di sekolah, jangan dipendam sendirian ya. Bapak dan Ibu Guru <strong>SDN Jogosari I Pandaan</strong> selalu siap mendengarkan tanpa memarahi dan melindungimu sepenuh hati.
+              </p>
+            </div>
+
+            <div class="shrink-0">
+              <button onclick="navigateTo('lapor')" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-display font-black text-sm sm:text-base shadow-md shadow-sky-200 flex items-center gap-2 card-bounce">
+                <span>🤗</span>
+                <span>Aku Berani Bercerita</span>
+              </button>
             </div>
           </div>
         </section>
@@ -1591,7 +1619,7 @@
 
             ${!appState.isLiveReady ? `
               <div class="mb-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-900 font-semibold">
-                <strong>Catatan Deployment:</strong> <code>DEFAULT_SUPABASE_ANON_KEY</code> pada file <code>index.html</code> masih kosong. Lengkapi kunci tersebut sebelum masuk ke Portal TPPK.
+                <strong>Catatan Deployment:</strong> <code>DEFAULT_SUPABASE_ANON_KEY</code> pada file <code>index.html</code> masih kosong. Lengkapi kunci tersebut sebelum masuk ke Portal Guru.
               </div>
             ` : ''}
 
@@ -1900,7 +1928,7 @@
       appState.guruUser = null;
       appState.guruProfileNotice = '';
       appState.guruLaporanList = [];
-      showToast('Anda telah keluar dari Portal TPPK.', 'info');
+      showToast('Anda telah keluar dari Portal Guru.', 'info');
       renderCurrentPage();
     }
 
